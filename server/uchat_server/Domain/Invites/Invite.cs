@@ -1,0 +1,78 @@
+using System.Security.Cryptography;
+using uchat.Contracts;
+using uchat_server.Domain.Common;
+
+namespace uchat_server.Domain.Invites;
+
+public static class InviteErrors
+{
+    public static readonly Error EmptyCode =
+        Error.Validation("Invite.EmptyCode", "Invite code must not be empty.");
+
+    public static readonly Error CodeTooLong =
+        Error.Validation("Invite.CodeTooLong", $"Invite code must not exceed {DomainConstraints.InviteCodeMaxLength} characters.");
+
+    public static readonly Error InvalidExpiration =
+        Error.Validation("Invite.InvalidExpiration", "Invite expiration must be in the future.");
+
+    public static readonly Error MissingIssuer =
+        Error.Validation("Invite.MissingIssuer", "Direct chat invite requires an issuer user.");
+
+    public static readonly Error EmptyConsumer =
+        Error.Validation("Invite.EmptyConsumer", "Consumer user id must not be empty.");
+
+    public static readonly Error NotFound =
+        Error.NotFound("Invite.NotFound", "Invite was not found.");
+
+    public static readonly Error AlreadyUsed =
+        Error.Conflict("Invite.AlreadyUsed", "Invite has already been used.");
+
+    public static readonly Error Expired =
+        Error.Conflict("Invite.Expired", "Invite has expired.");
+
+    public static readonly Error CannotAcceptOwnInvite =
+        Error.Conflict("Invite.CannotAcceptOwnInvite", "Issuer cannot consume their own direct chat invite.");
+}
+
+public sealed class Invite : Entity
+{
+    private Invite()
+    {
+    }
+
+    private Invite(string code, InviteType type, Guid? issuerUserId, DateTime expiresAtUtc)
+    {
+        Code = code;
+        Type = type;
+        IssuerUserId = issuerUserId;
+        ExpiresAtUtc = expiresAtUtc;
+    }
+
+    public string Code { get; private set; } = string.Empty;
+    public InviteType Type { get; private set; }
+    public Guid? IssuerUserId { get; private set; }
+    public Guid? ConsumedByUserId { get; private set; }
+    public DateTime ExpiresAtUtc { get; private set; }
+    public bool IsConsumed { get; private set; }
+
+    public static Result<Invite> Create(
+        InviteType type,
+        Guid? issuerUserId,
+        DateTime expiresAtUtc,
+        DateTime utcNow) =>
+        throw new NotImplementedException();
+
+    public static Result<Invite> Create(
+        string code,
+        InviteType type,
+        Guid? issuerUserId,
+        DateTime expiresAtUtc,
+        DateTime utcNow) =>
+        throw new NotImplementedException();
+
+    public Result Consume(Guid consumerUserId, DateTime utcNow) =>
+        throw new NotImplementedException();
+
+    public bool IsExpiredAt(DateTime utcNow) =>
+        throw new NotImplementedException();
+}

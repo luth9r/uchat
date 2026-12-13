@@ -1,0 +1,9 @@
+root = true
+
+[*.cs]
+charset = utf-8
+
+# Treat all EF Core migration files as generated code to suppress analyzer warnings
+[**/Migrations/**.cs]
+generated_code = true
+dotnet_analyzer_diagnostic.severity = none
