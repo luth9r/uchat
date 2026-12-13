@@ -1,0 +1,17 @@
+bin/
+obj/
+TestResults/
+*.user
+*.suo
+*.DotSettings.user
+*.db
+*.db-shm
+*.db-wal
+*.binlog
+*.log
+.env*
+.vs/
+.idea/
+.vscode/
+.DS_Store
+result

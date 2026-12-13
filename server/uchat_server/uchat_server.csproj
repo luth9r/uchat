@@ -1,0 +1,27 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>uchat_server</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.*" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="9.0.*" />
+    <PackageReference Include="QRCoder" Version="1.9.0" />
+    <PackageReference Include="Scalar.AspNetCore" Version="2.*" />
+    <PackageReference Include="System.Formats.Asn1" Version="9.0.*" />
+    <PackageReference Include="WolverineFx" Version="6.65.1" />
+    <PackageReference Include="WolverineFx.EntityFrameworkCore" Version="6.65.1" />
+    <PackageReference Include="WolverineFx.FluentValidation" Version="6.65.1" />
+    <PackageReference Include="WolverineFx.RuntimeCompilation" Version="6.65.1" />
+    <PackageReference Include="WolverineFx.Sqlite" Version="6.65.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\shared\uchat.Contracts\uchat.Contracts.csproj" />
+    <ProjectReference Include="..\uchat_blob\uchat_blob.csproj" />
+  </ItemGroup>
+
+</Project>
