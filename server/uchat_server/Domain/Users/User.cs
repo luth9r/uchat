@@ -49,9 +49,60 @@ public sealed class User : Entity
     public static Result<User> Create(
         string passwordHash,
         string publicKey,
-        string encryptedPrivateKey) =>
-        throw new NotImplementedException();
+        string encryptedPrivateKey)
+    {
+        var validPasswordHash = ValidatePasswordHash(passwordHash);
+        if (validPasswordHash.IsFailure)
+        {
+            return validPasswordHash.Error;
+        }
 
-    public Result ChangePassword(string newPasswordHash, string newEncryptedPrivateKey) =>
-        throw new NotImplementedException();
+        var validPublicKey = ValidatePublicKey(publicKey);
+        if (validPublicKey.IsFailure)
+        {
+            return validPublicKey.Error;
+        }
+
+        var validEncryptedPrivateKey = ValidateEncryptedPrivateKey(encryptedPrivateKey);
+        if (validEncryptedPrivateKey.IsFailure)
+        {
+            return validEncryptedPrivateKey.Error;
+        }
+
+        return new User(
+            validPasswordHash.Value,
+            validPublicKey.Value,
+            validEncryptedPrivateKey.Value);
+    }
+
+    public Result ChangePassword(string newPasswordHash, string newEncryptedPrivateKey)
+    {
+        var validPasswordHash = ValidatePasswordHash(newPasswordHash);
+        if (validPasswordHash.IsFailure)
+        {
+            return validPasswordHash.Error;
+        }
+
+        var validEncryptedPrivateKey = ValidateEncryptedPrivateKey(newEncryptedPrivateKey);
+        if (validEncryptedPrivateKey.IsFailure)
+        {
+            return validEncryptedPrivateKey.Error;
+        }
+
+        PasswordHash = validPasswordHash.Value;
+        EncryptedPrivateKey = validEncryptedPrivateKey.Value;
+        return Result.Success();
+    }
+
+    private static Result<string> ValidatePasswordHash(string passwordHash) =>
+        Ensure.Text(passwordHash, UserErrors.EmptyPasswordHash)
+            .MaxLength(DomainConstraints.PasswordHashMaxLength, UserErrors.PasswordHashTooLong);
+
+    private static Result<string> ValidatePublicKey(string publicKey) =>
+        Ensure.Text(publicKey, UserErrors.EmptyPublicKey)
+            .MaxLength(DomainConstraints.PublicKeyMaxLength, UserErrors.PublicKeyTooLong);
+
+    private static Result<string> ValidateEncryptedPrivateKey(string encryptedPrivateKey) =>
+        Ensure.Text(encryptedPrivateKey, UserErrors.EmptyEncryptedPrivateKey)
+            .MaxLength(DomainConstraints.EncryptedPrivateKeyMaxLength, UserErrors.EncryptedPrivateKeyTooLong);
 }
