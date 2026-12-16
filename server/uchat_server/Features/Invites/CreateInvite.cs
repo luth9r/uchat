@@ -53,12 +53,47 @@ public static class CreateInviteHandler
 {
     public const int DefaultDailyRegistrationLimit = 3;
 
-    public static Task<Result<CreateInviteResponse>> Handle(
+    public static async Task<Result<CreateInviteResponse>> Handle(
         CreateInvite.Command command,
         AppDbContext db,
         IInviteStore inviteStore,
         IConfiguration configuration,
         TimeProvider timeProvider,
-        CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+        CancellationToken cancellationToken)
+    {
+        var issuerExists = await db.Users
+            .AnyAsync(u => u.Id == command.IssuerUserId, cancellationToken);
+
+        if (!issuerExists)
+        {
+            return UserErrors.NotFound;
+        }
+
+        var utcNow = timeProvider.GetUtcNow().UtcDateTime;
+        var expiresAtUtc = utcNow.AddMinutes(command.TtlMinutes);
+
+        var inviteResult = Invite.Create(command.Type, command.IssuerUserId, expiresAtUtc, utcNow);
+        if (inviteResult.IsFailure)
+        {
+            return inviteResult.Error;
+        }
+
+        var dailyLimit = configuration.GetValue("Invites:DailyRegistrationLimit", DefaultDailyRegistrationLimit);
+        var invite = inviteResult.Value;
+        if (!inviteStore.TryStoreWithDailyQuota(invite, dailyLimit, utcNow, out var remainingToday))
+        {
+            return InviteErrors.DailyLimitReached;
+        }
+
+        var schemeSegment = invite.Type == InviteType.Registration ? "register" : "chat";
+        var inviteUri = $"uchat://invite/{schemeSegment}/{invite.Code}";
+
+        return new CreateInviteResponse(
+            invite.Id,
+            invite.Code,
+            inviteUri,
+            invite.Type,
+            invite.ExpiresAtUtc,
+            remainingToday);
+    }
 }

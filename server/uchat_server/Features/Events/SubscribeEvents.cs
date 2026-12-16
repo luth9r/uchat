@@ -10,12 +10,15 @@ public static class SubscribeEvents
     public sealed class Endpoint : IEndpoint
     {
         public static void Map(IEndpointRouteBuilder app) =>
-            app.MapGet(ApiRoutes.Events.Stream, (
+            app.MapGet(ApiRoutes.Events.Stream, async (
                 ClaimsPrincipal user,
                 HttpContext context,
                 SsePushNotifier notifier,
                 CancellationToken ct) =>
-                Task.FromException<IResult>(new NotImplementedException()))
+            {
+                await notifier.StreamToResponseAsync(user.GetUserId(), context.Response, ct);
+                return Results.Empty;
+            })
             .RequireAuthorization()
             .WithName(nameof(SubscribeEvents))
             .WithTags("Events")
