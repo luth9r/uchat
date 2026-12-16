@@ -63,19 +63,65 @@ public sealed class Invite : Entity
         Guid? issuerUserId,
         DateTime expiresAtUtc,
         DateTime utcNow) =>
-        throw new NotImplementedException();
+        Create(GenerateCode(), type, issuerUserId, expiresAtUtc, utcNow);
 
     public static Result<Invite> Create(
         string code,
         InviteType type,
         Guid? issuerUserId,
         DateTime expiresAtUtc,
-        DateTime utcNow) =>
-        throw new NotImplementedException();
+        DateTime utcNow)
+    {
+        Result<string> validCode = Ensure.Text(code, InviteErrors.EmptyCode)
+            .MaxLength(DomainConstraints.InviteCodeMaxLength, InviteErrors.CodeTooLong);
 
-    public Result Consume(Guid consumerUserId, DateTime utcNow) =>
-        throw new NotImplementedException();
+        if (validCode.IsFailure)
+        {
+            return validCode.Error;
+        }
 
-    public bool IsExpiredAt(DateTime utcNow) =>
-        throw new NotImplementedException();
+        if (expiresAtUtc <= utcNow)
+        {
+            return InviteErrors.InvalidExpiration;
+        }
+
+        if (type == InviteType.DirectChat && (!issuerUserId.HasValue || issuerUserId.Value == Guid.Empty))
+        {
+            return InviteErrors.MissingIssuer;
+        }
+
+        return new Invite(validCode.Value, type, issuerUserId, expiresAtUtc);
+    }
+
+    public Result Consume(Guid consumerUserId, DateTime utcNow)
+    {
+        if (consumerUserId == Guid.Empty)
+        {
+            return InviteErrors.EmptyConsumer;
+        }
+
+        if (IsConsumed)
+        {
+            return InviteErrors.AlreadyUsed;
+        }
+
+        if (IsExpiredAt(utcNow))
+        {
+            return InviteErrors.Expired;
+        }
+
+        if (Type == InviteType.DirectChat && IssuerUserId == consumerUserId)
+        {
+            return InviteErrors.CannotAcceptOwnInvite;
+        }
+
+        ConsumedByUserId = consumerUserId;
+        IsConsumed = true;
+        return Result.Success();
+    }
+
+    public bool IsExpiredAt(DateTime utcNow) => utcNow >= ExpiresAtUtc;
+
+    private static string GenerateCode() =>
+        Convert.ToHexString(RandomNumberGenerator.GetBytes(8));
 }

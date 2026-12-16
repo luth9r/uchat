@@ -62,15 +62,81 @@ public sealed class Message : Entity
         Guid senderId,
         string content,
         DateTime sentAtUtc,
-        Guid? attachmentId = null) =>
-        throw new NotImplementedException();
+        Guid? attachmentId = null)
+    {
+        if (chatId == Guid.Empty)
+        {
+            return MessageErrors.EmptyChatId;
+        }
 
-    public Result Edit(string newContent, Guid actorUserId) =>
-        throw new NotImplementedException();
+        if (senderId == Guid.Empty)
+        {
+            return MessageErrors.EmptySenderId;
+        }
 
-    public Result Delete(Guid actorUserId) =>
-        throw new NotImplementedException();
+        if (attachmentId.HasValue && attachmentId.Value == Guid.Empty)
+        {
+            return MessageErrors.InvalidAttachment;
+        }
+
+        var validContent = ValidateContent(content);
+        if (validContent.IsFailure)
+        {
+            return validContent.Error;
+        }
+
+        return new Message(chatId, senderId, validContent.Value, sentAtUtc, attachmentId);
+    }
+
+    public Result Edit(string newContent, Guid actorUserId)
+    {
+        if (!IsSentBy(actorUserId))
+        {
+            return MessageErrors.NotAuthor;
+        }
+
+        if (IsDeleted)
+        {
+            return MessageErrors.AlreadyDeleted;
+        }
+
+        var validContent = ValidateContent(newContent);
+        if (validContent.IsFailure)
+        {
+            return validContent.Error;
+        }
+
+        Content = validContent.Value;
+        IsEdited = true;
+        RaiseDomainEvent(new MessageEditedDomainEvent(Id, ChatId));
+        return Result.Success();
+    }
+
+    public Result Delete(Guid actorUserId)
+    {
+        if (!IsSentBy(actorUserId))
+        {
+            return MessageErrors.NotAuthor;
+        }
+
+        if (IsDeleted)
+        {
+            return Result.Success();
+        }
+
+        IsDeleted = true;
+        Content = string.Empty;
+        AttachmentId = null;
+        RaiseDomainEvent(new MessageDeletedDomainEvent(Id, ChatId));
+        return Result.Success();
+    }
 
     public void RecordReactionUpdated() =>
-        throw new NotImplementedException();
+        RaiseDomainEvent(new MessageReactionUpdatedDomainEvent(Id, ChatId));
+
+    private bool IsSentBy(Guid userId) => SenderId == userId;
+
+    private static Result<string> ValidateContent(string content) =>
+        Ensure.Text(content, MessageErrors.EmptyContent)
+            .MaxLength(DomainConstraints.MessageMaxLength, MessageErrors.ContentTooLong);
 }

@@ -31,24 +31,62 @@ public static class ChatErrors
 
 public sealed class Chat : Entity
 {
-    private readonly List<ChatMember> _members = [];
+    private readonly List<ChatMember> members = [];
 
     private Chat()
     {
     }
 
-    public IReadOnlyCollection<ChatMember> Members => _members.AsReadOnly();
+    public IReadOnlyCollection<ChatMember> Members => members.AsReadOnly();
     public Guid? KeyExchangeInitiatorUserId { get; private set; }
     public string? KeyExchangePayload { get; private set; }
 
-    public static Result<Chat> Create(Guid firstUserId, Guid secondUserId) =>
-        throw new NotImplementedException();
+    public static Result<Chat> Create(Guid firstUserId, Guid secondUserId)
+    {
+        if (firstUserId == Guid.Empty || secondUserId == Guid.Empty)
+        {
+            return ChatErrors.EmptyParticipant;
+        }
 
-    public bool HasMember(Guid userId) =>
-        throw new NotImplementedException();
+        if (firstUserId == secondUserId)
+        {
+            return ChatErrors.SameUser;
+        }
 
-    public Result SetKeyExchange(Guid actorUserId, string keyExchangePayload) =>
-        throw new NotImplementedException();
+        var chat = new Chat();
+        chat.AddMember(firstUserId);
+        chat.AddMember(secondUserId);
+        return chat;
+    }
+
+    public bool HasMember(Guid userId) => members.Any(member => member.UserId == userId);
+
+    public Result SetKeyExchange(Guid actorUserId, string keyExchangePayload)
+    {
+        if (!HasMember(actorUserId))
+        {
+            return ChatErrors.NotMember;
+        }
+
+        if (KeyExchangePayload is not null)
+        {
+            return ChatErrors.KeyExchangeAlreadySet;
+        }
+
+        Result<string> validPayload = Ensure.Text(keyExchangePayload, ChatErrors.EmptyKeyExchangePayload)
+            .MaxLength(DomainConstraints.KeyExchangePayloadMaxLength, ChatErrors.KeyExchangePayloadTooLong);
+        if (validPayload.IsFailure)
+        {
+            return validPayload.Error;
+        }
+
+        KeyExchangeInitiatorUserId = actorUserId;
+        KeyExchangePayload = validPayload.Value;
+        return Result.Success();
+    }
+
+    private void AddMember(Guid userId) =>
+        members.Add(new ChatMember(Id, userId));
 }
 
 public sealed class ChatMember
