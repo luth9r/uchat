@@ -139,6 +139,28 @@ namespace uchat_server.Infrastructure.Persistence.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("uchat_server.Domain.Messages.MessageReaction", b =>
+                {
+                    b.Property<Guid>("MessageId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Emoji")
+                        .HasMaxLength(16)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("MessageId", "UserId", "Emoji");
+
+                    b.HasIndex("MessageId");
+
+                    b.ToTable("MessageReactions");
+                });
+
             modelBuilder.Entity("uchat_server.Domain.Chats.ChatMember", b =>
                 {
                     b.HasOne("uchat_server.Domain.Chats.Chat", null)

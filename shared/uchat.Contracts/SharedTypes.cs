@@ -13,5 +13,6 @@ public static class ChatEventTypes
     public const string MessageSent = "message.sent";
     public const string MessageEdited = "message.edited";
     public const string MessageDeleted = "message.deleted";
+    public const string MessageReactionUpdated = "message.reaction_updated";
     public const string SessionRevoked = "session.revoked";
 }

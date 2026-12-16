@@ -18,6 +18,7 @@ public static class ApiRoutes
     {
         public const string Create = "/api/invites";
         public const string Accept = "/api/invites/accept";
+        public const string Quota = "/api/invites/quota";
     }
 
     public static class Chats
@@ -40,8 +41,10 @@ public static class ApiRoutes
     public static class Messages
     {
         public const string ByIdPattern = "/api/messages/{messageId:guid}";
+        public const string ReactionsPattern = "/api/messages/{messageId:guid}/reactions";
 
         public static string ById(Guid messageId) => $"/api/messages/{messageId}";
+        public static string Reactions(Guid messageId) => $"/api/messages/{messageId}/reactions";
     }
 
     public static class Attachments

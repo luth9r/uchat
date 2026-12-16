@@ -10,3 +10,6 @@ public sealed record MessageEditedDomainEvent(Guid MessageId, Guid ChatId)
 
 public sealed record MessageDeletedDomainEvent(Guid MessageId, Guid ChatId)
     : IDomainEvent;
+
+public sealed record MessageReactionUpdatedDomainEvent(Guid MessageId, Guid ChatId)
+    : IDomainEvent;

@@ -23,4 +23,10 @@ public static class MessageNotificationHandler
         IPushNotifier notifier,
         CancellationToken cancellationToken) =>
         throw new NotImplementedException();
+
+    public static Task Handle(
+        MessageReactionUpdatedDomainEvent domainEvent,
+        IPushNotifier notifier,
+        CancellationToken cancellationToken) =>
+        throw new NotImplementedException();
 }

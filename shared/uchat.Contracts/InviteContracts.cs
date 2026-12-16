@@ -7,7 +7,12 @@ public sealed record CreateInviteResponse(
     string Code,
     string InviteUri,
     InviteType Type,
-    DateTime ExpiresAtUtc);
+    DateTime ExpiresAtUtc,
+    int? RemainingToday = null);
+
+public sealed record InviteQuotaResponse(
+    int DailyRegistrationLimit,
+    int RemainingRegistrationToday);
 
 public sealed record AcceptChatInviteRequest(string Code);
 
