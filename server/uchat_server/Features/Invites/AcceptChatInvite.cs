@@ -56,12 +56,73 @@ public static class AcceptChatInvite
 
 public static class AcceptChatInviteHandler
 {
-    public static Task<Result<AcceptChatInviteResponse>> Handle(
+    public static async Task<Result<AcceptChatInviteResponse>> Handle(
         AcceptChatInvite.Command command,
         AppDbContext db,
         IInviteStore inviteStore,
         IPushNotifier notifier,
         TimeProvider timeProvider,
-        CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+        CancellationToken cancellationToken)
+    {
+        var consumer = await db.Users
+            .FirstOrDefaultAsync(u => u.Id == command.ConsumerUserId, cancellationToken);
+
+        if (consumer is null)
+        {
+            return UserErrors.NotFound;
+        }
+
+        var utcNow = timeProvider.GetUtcNow().UtcDateTime;
+        var consumeResult = inviteStore.TryConsume(
+            command.Code,
+            InviteType.DirectChat,
+            consumer.Id,
+            utcNow);
+
+        if (consumeResult.IsFailure)
+        {
+            return consumeResult.Error;
+        }
+
+        var invite = consumeResult.Value;
+        var issuer = await db.Users
+            .FirstOrDefaultAsync(u => u.Id == invite.IssuerUserId, cancellationToken);
+
+        if (issuer is null)
+        {
+            return UserErrors.NotFound;
+        }
+
+        if (await db.DirectChatExistsAsync(issuer.Id, consumer.Id, cancellationToken))
+        {
+            return ChatErrors.AlreadyExists;
+        }
+
+        var chatResult = Chat.Create(issuer.Id, consumer.Id);
+        if (chatResult.IsFailure)
+        {
+            return chatResult.Error;
+        }
+
+        var chat = chatResult.Value;
+        db.Chats.Add(chat);
+        await db.SaveChangesAsync(cancellationToken);
+        await notifier.NotifyChatAsync(
+            chat.Id,
+            ChatEventTypes.ChatCreated,
+            new
+            {
+                ChatId = chat.Id,
+                IssuerUserId = issuer.Id,
+                IssuerPublicKey = issuer.PublicKey,
+                ConsumerUserId = consumer.Id,
+                ConsumerPublicKey = consumer.PublicKey
+            },
+            cancellationToken);
+
+        return new AcceptChatInviteResponse(
+            chat.Id,
+            issuer.Id,
+            issuer.PublicKey);
+    }
 }

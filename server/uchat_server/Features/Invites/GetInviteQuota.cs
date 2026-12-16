@@ -15,7 +15,19 @@ public static class GetInviteQuota
                 IInviteStore inviteStore,
                 IConfiguration configuration,
                 TimeProvider timeProvider) =>
-                Task.FromException<IResult>(new NotImplementedException()))
+            {
+                var dailyLimit = configuration.GetValue(
+                    "Invites:DailyRegistrationLimit",
+                    CreateInviteHandler.DefaultDailyRegistrationLimit);
+                var utcNow = timeProvider.GetUtcNow().UtcDateTime;
+                var remaining = inviteStore.GetRemainingDailyQuota(
+                    user.GetUserId(),
+                    InviteType.Registration,
+                    dailyLimit,
+                    utcNow);
+
+                return Results.Ok(new InviteQuotaResponse(dailyLimit, remaining));
+            })
             .RequireAuthorization()
             .WithName(nameof(GetInviteQuota))
             .WithTags("Invites")
