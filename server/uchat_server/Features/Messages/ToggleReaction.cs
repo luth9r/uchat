@@ -1,7 +1,9 @@
 using System.Security.Claims;
 using FluentValidation;
+using Microsoft.EntityFrameworkCore;
 using uchat.Contracts;
 using uchat_server.Domain.Common;
+using uchat_server.Domain.Messages;
 using uchat_server.Infrastructure.Http;
 using uchat_server.Infrastructure.Persistence;
 using Wolverine;
@@ -53,10 +55,75 @@ public static class ToggleReaction
 
 public static class ToggleReactionHandler
 {
-    public static Task<Result<ToggleReactionResponse>> Handle(
+    public static async Task<Result<ToggleReactionResponse>> Handle(
         ToggleReaction.Command command,
         AppDbContext db,
         TimeProvider timeProvider,
-        CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+        CancellationToken cancellationToken)
+    {
+        var message = await db.FindMessageByIdAsync(command.MessageId, cancellationToken);
+        if (message is null)
+        {
+            return MessageErrors.NotFound;
+        }
+
+        if (!await db.IsChatMemberAsync(message.ChatId, command.ActorUserId, cancellationToken))
+        {
+            return MessageErrors.NotChatMember;
+        }
+
+        if (message.IsDeleted)
+        {
+            return MessageErrors.AlreadyDeleted;
+        }
+
+        var emoji = command.Emoji.Trim();
+        var existing = await db.MessageReactions.FirstOrDefaultAsync(
+            r => r.MessageId == message.Id && r.UserId == command.ActorUserId && r.Emoji == emoji,
+            cancellationToken);
+
+        if (existing is not null)
+        {
+            db.MessageReactions.Remove(existing);
+        }
+        else
+        {
+            var distinctEmojis = await db.MessageReactions
+                .AsNoTracking()
+                .Where(r => r.MessageId == message.Id)
+                .Select(r => r.Emoji)
+                .Distinct()
+                .ToListAsync(cancellationToken);
+
+            if (!distinctEmojis.Contains(emoji, StringComparer.Ordinal) && distinctEmojis.Count >= 3)
+            {
+                return Error.Validation("Message.MaxReactions", "A message can have at most 3 reactions.");
+            }
+
+            db.MessageReactions.Add(new MessageReaction(
+                message.Id,
+                command.ActorUserId,
+                emoji,
+                timeProvider.GetUtcNow().UtcDateTime));
+        }
+
+        message.RecordReactionUpdated();
+        await db.SaveChangesAsync(cancellationToken);
+        var rows = await db.MessageReactions
+            .AsNoTracking()
+            .Where(r => r.MessageId == message.Id)
+            .ToListAsync(cancellationToken);
+
+        var summary = rows
+            .GroupBy(r => r.Emoji)
+            .Select(g => new MessageReactionDto(
+                g.Key,
+                g.Count(),
+                g.Any(r => r.UserId == command.ActorUserId)))
+            .OrderByDescending(r => r.Count)
+            .ThenBy(r => r.Emoji, StringComparer.Ordinal)
+            .ToList();
+
+        return new ToggleReactionResponse(message.Id, summary);
+    }
 }

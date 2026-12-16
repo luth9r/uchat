@@ -46,9 +46,31 @@ public static class GetChats
 
 public static class GetChatsHandler
 {
-    public static Task<Result<IReadOnlyList<ChatDto>>> Handle(
+    public static async Task<Result<IReadOnlyList<ChatDto>>> Handle(
         GetChats.Query query,
         AppDbContext db,
-        CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+        CancellationToken cancellationToken)
+    {
+        var chats = await (
+            from own in db.ChatMembers.AsNoTracking()
+            where own.UserId == query.UserId
+            join chat in db.Chats.AsNoTracking() on own.ChatId equals chat.Id
+            join peer in db.ChatMembers.AsNoTracking() on own.ChatId equals peer.ChatId
+            where peer.UserId != query.UserId
+            join peerUser in db.Users.AsNoTracking() on peer.UserId equals peerUser.Id
+            let lastMessageAtUtc = db.Messages
+                .Where(m => m.ChatId == own.ChatId)
+                .Max(m => (DateTime?)m.SentAtUtc)
+            orderby lastMessageAtUtc descending, own.ChatId descending
+            select new ChatDto(
+                own.ChatId,
+                peer.UserId,
+                peerUser.PublicKey,
+                lastMessageAtUtc,
+                chat.KeyExchangeInitiatorUserId,
+                chat.KeyExchangePayload))
+            .ToListAsync(cancellationToken);
+
+        return chats;
+    }
 }

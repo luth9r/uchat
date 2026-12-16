@@ -63,13 +63,48 @@ public static class RegisterUser
 
 public static class RegisterUserHandler
 {
-    public static Task<Result<AuthResponse>> Handle(
+    public static async Task<Result<AuthResponse>> Handle(
         RegisterUser.Command command,
         AppDbContext db,
         IInviteStore inviteStore,
         ISessionStore sessionStore,
         IPasswordHasher passwordHasher,
         TimeProvider timeProvider,
-        CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+        CancellationToken cancellationToken)
+    {
+        var serverPasswordHash = passwordHasher.Hash(command.ClientAuthHash);
+        var userResult = User.Create(
+            serverPasswordHash,
+            command.PublicKey,
+            command.EncryptedPrivateKey);
+
+        if (userResult.IsFailure)
+        {
+            return userResult.Error;
+        }
+
+        var user = userResult.Value;
+        var utcNow = timeProvider.GetUtcNow().UtcDateTime;
+        var consumeResult = inviteStore.TryConsume(
+            command.InviteCode,
+            InviteType.Registration,
+            user.Id,
+            utcNow);
+
+        if (consumeResult.IsFailure)
+        {
+            return consumeResult.Error;
+        }
+
+        db.Users.Add(user);
+        await db.SaveChangesAsync(cancellationToken);
+
+        var sessionToken = sessionStore.IssueSession(user.Id);
+
+        return new AuthResponse(
+            user.Id,
+            sessionToken,
+            user.PublicKey,
+            user.EncryptedPrivateKey);
+    }
 }
