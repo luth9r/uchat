@@ -57,46 +57,11 @@ public static class SendMessage
 
 public static class SendMessageHandler
 {
-    public static async Task<Result<SendMessageResponse>> Handle(
+    public static Task<Result<SendMessageResponse>> Handle(
         SendMessage.Command command,
         AppDbContext db,
         IAttachmentStore attachmentStore,
         TimeProvider timeProvider,
-        CancellationToken cancellationToken)
-    {
-        if (!await db.IsChatMemberAsync(command.ChatId, command.SenderId, cancellationToken))
-        {
-            return MessageErrors.NotChatMember;
-        }
-
-        if (command.AttachmentId.HasValue)
-        {
-            var attachmentExists = await db.Attachments.AnyAsync(
-                a => a.Id == command.AttachmentId.Value && a.ChatId == command.ChatId,
-                cancellationToken);
-
-            if (!attachmentExists || !await attachmentStore.ExistsAsync(command.AttachmentId.Value, cancellationToken))
-            {
-                return MessageErrors.InvalidAttachment;
-            }
-        }
-
-        var utcNow = timeProvider.GetUtcNow().UtcDateTime;
-        var messageResult = Message.Create(
-            command.ChatId,
-            command.SenderId,
-            command.Content,
-            utcNow,
-            command.AttachmentId);
-        if (messageResult.IsFailure)
-        {
-            return messageResult.Error;
-        }
-
-        var message = messageResult.Value;
-        db.Messages.Add(message);
-        await db.SaveChangesAsync(cancellationToken);
-
-        return new SendMessageResponse(message.Id, message.SentAtUtc);
-    }
+        CancellationToken cancellationToken) =>
+        throw new NotImplementedException();
 }

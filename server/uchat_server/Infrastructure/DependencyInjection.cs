@@ -36,6 +36,7 @@ public static class DependencyInjection
         services.AddSingleton<ISessionStore, MemoryCacheSessionStore>();
         services.AddUchatBlob();
         services.AddSingleton<IAttachmentStore, BlobAttachmentStore>();
+        services.AddHostedService<OrphanAttachmentCleanupService>();
 
         services.AddDbContextWithWolverineIntegration<AppDbContext>(options =>
             options.UseSqlite(connectionString));

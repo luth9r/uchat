@@ -61,48 +61,9 @@ public static class GetChatMessages
 
 public static class GetChatMessagesHandler
 {
-    public static async Task<Result<GetChatMessagesResponse>> Handle(
+    public static Task<Result<GetChatMessagesResponse>> Handle(
         GetChatMessages.Query query,
         AppDbContext db,
-        CancellationToken cancellationToken)
-    {
-        if (!await db.IsChatMemberAsync(query.ChatId, query.UserId, cancellationToken))
-        {
-            return MessageErrors.NotChatMember;
-        }
-
-        var messagesQuery = db.Messages
-            .AsNoTracking()
-            .Where(m => m.ChatId == query.ChatId);
-
-        if (query.BeforeId.HasValue)
-        {
-            var beforeId = query.BeforeId.Value;
-            messagesQuery = messagesQuery.Where(m => m.Id.CompareTo(beforeId) < 0);
-        }
-
-        var page = await messagesQuery
-            .OrderByDescending(m => m.Id)
-            .Take(query.Limit + 1)
-            .Select(m => new MessageDto(
-                m.Id,
-                m.SenderId,
-                m.Content,
-                m.SentAtUtc,
-                m.IsEdited,
-                m.IsDeleted,
-                m.AttachmentId))
-            .ToListAsync(cancellationToken);
-
-        var hasMore = page.Count > query.Limit;
-        if (hasMore)
-        {
-            page.RemoveAt(page.Count - 1);
-        }
-
-        page.Reverse();
-        Guid? nextBeforeId = hasMore ? page[0].MessageId : null;
-
-        return new GetChatMessagesResponse(page, nextBeforeId, hasMore);
-    }
+        CancellationToken cancellationToken) =>
+        throw new NotImplementedException();
 }

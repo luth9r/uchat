@@ -32,6 +32,9 @@ public static class InviteErrors
 
     public static readonly Error CannotAcceptOwnInvite =
         Error.Conflict("Invite.CannotAcceptOwnInvite", "Issuer cannot consume their own direct chat invite.");
+
+    public static readonly Error DailyLimitReached =
+        Error.Conflict("Invite.DailyLimitReached", "Daily registration invite limit reached.");
 }
 
 public sealed class Invite : Entity

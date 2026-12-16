@@ -44,47 +44,21 @@ public static class CreateInvite
             .WithSummary("Create invite")
             .Produces<CreateInviteResponse>(StatusCodes.Status201Created)
             .ProducesValidationProblem()
-            .ProducesProblem(StatusCodes.Status401Unauthorized);
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status409Conflict);
     }
 }
 
 public static class CreateInviteHandler
 {
-    public static async Task<Result<CreateInviteResponse>> Handle(
+    public const int DefaultDailyRegistrationLimit = 3;
+
+    public static Task<Result<CreateInviteResponse>> Handle(
         CreateInvite.Command command,
         AppDbContext db,
         IInviteStore inviteStore,
+        IConfiguration configuration,
         TimeProvider timeProvider,
-        CancellationToken cancellationToken)
-    {
-        var issuerExists = await db.Users
-            .AnyAsync(u => u.Id == command.IssuerUserId, cancellationToken);
-
-        if (!issuerExists)
-        {
-            return UserErrors.NotFound;
-        }
-
-        var utcNow = timeProvider.GetUtcNow().UtcDateTime;
-        var expiresAtUtc = utcNow.AddMinutes(command.TtlMinutes);
-
-        var inviteResult = Invite.Create(command.Type, command.IssuerUserId, expiresAtUtc, utcNow);
-        if (inviteResult.IsFailure)
-        {
-            return inviteResult.Error;
-        }
-
-        var invite = inviteResult.Value;
-        inviteStore.Store(invite);
-
-        var schemeSegment = invite.Type == InviteType.Registration ? "register" : "chat";
-        var inviteUri = $"uchat://invite/{schemeSegment}/{invite.Code}";
-
-        return new CreateInviteResponse(
-            invite.Id,
-            invite.Code,
-            inviteUri,
-            invite.Type,
-            invite.ExpiresAtUtc);
-    }
+        CancellationToken cancellationToken) =>
+        throw new NotImplementedException();
 }

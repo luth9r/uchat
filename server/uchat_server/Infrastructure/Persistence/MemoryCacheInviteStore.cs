@@ -23,6 +23,12 @@ public sealed class MemoryCacheInviteStore(IMemoryCache cache) : IInviteStore
         }
     }
 
+    public bool TryStoreWithDailyQuota(Invite invite, int dailyLimit, DateTime utcNow, out int? remainingToday) =>
+        throw new NotImplementedException();
+
+    public int GetRemainingDailyQuota(Guid issuerUserId, InviteType type, int dailyLimit, DateTime utcNow) =>
+        throw new NotImplementedException();
+
     public Result<Invite> TryConsume(
         string code,
         InviteType expectedType,

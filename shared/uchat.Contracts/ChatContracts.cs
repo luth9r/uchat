@@ -10,6 +10,11 @@ public sealed record ChatDto(
 
 public sealed record SetChatKeyExchangeRequest(string KeyExchangePayload);
 
+public sealed record MessageReactionDto(
+    string Emoji,
+    int Count,
+    bool ReactedByCurrentUser);
+
 public sealed record MessageDto(
     Guid MessageId,
     Guid SenderId,
@@ -17,7 +22,14 @@ public sealed record MessageDto(
     DateTime SentAtUtc,
     bool IsEdited,
     bool IsDeleted,
-    Guid? AttachmentId = null);
+    Guid? AttachmentId = null,
+    IReadOnlyList<MessageReactionDto>? Reactions = null);
+
+public sealed record ToggleReactionRequest(string Emoji);
+
+public sealed record ToggleReactionResponse(
+    Guid MessageId,
+    IReadOnlyList<MessageReactionDto> Reactions);
 
 public sealed record GetChatMessagesResponse(
     IReadOnlyList<MessageDto> Items,

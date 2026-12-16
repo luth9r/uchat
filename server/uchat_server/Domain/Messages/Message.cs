@@ -70,4 +70,7 @@ public sealed class Message : Entity
 
     public Result Delete(Guid actorUserId) =>
         throw new NotImplementedException();
+
+    public void RecordReactionUpdated() =>
+        throw new NotImplementedException();
 }

@@ -40,9 +40,9 @@ public static class DaemonLauncher
             FileName = exePath,
             UseShellExecute = false,
             CreateNoWindow = true,
-            RedirectStandardInput = true,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true
+            RedirectStandardInput = false,
+            RedirectStandardOutput = false,
+            RedirectStandardError = false
         };
 
         startInfo.ArgumentList.Add(port.ToString(CultureInfo.InvariantCulture));
