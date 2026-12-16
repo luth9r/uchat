@@ -66,11 +66,43 @@ public static class UploadAttachment
 
 public static class UploadAttachmentHandler
 {
-    public static Task<Result<RequestAttachmentUploadResponse>> Handle(
+    public static async Task<Result<RequestAttachmentUploadResponse>> Handle(
         UploadAttachment.Command command,
         AppDbContext db,
         IBlobUrlSigner urlSigner,
         TimeProvider timeProvider,
-        CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+        CancellationToken cancellationToken)
+    {
+        if (!await db.IsChatMemberAsync(command.ChatId, command.UploaderId, cancellationToken))
+        {
+            return AttachmentErrors.NotChatMember;
+        }
+
+        var utcNow = timeProvider.GetUtcNow().UtcDateTime;
+        var attachmentResult = Attachment.Create(
+            command.ChatId,
+            command.UploaderId,
+            command.SizeBytes,
+            command.ContentType,
+            utcNow);
+
+        if (attachmentResult.IsFailure)
+        {
+            return attachmentResult.Error;
+        }
+
+        var attachment = attachmentResult.Value;
+        db.Attachments.Add(attachment);
+        await db.SaveChangesAsync(cancellationToken);
+
+        var presigned = urlSigner.CreateUploadUrl(
+            attachment.Id,
+            attachment.SizeBytes,
+            UploadAttachment.UploadUrlTtl);
+
+        return new RequestAttachmentUploadResponse(
+            attachment.Id,
+            presigned.Url,
+            presigned.ExpiresAtUtc);
+    }
 }

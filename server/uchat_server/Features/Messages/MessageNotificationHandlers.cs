@@ -10,23 +10,39 @@ public static class MessageNotificationHandler
         MessageSentDomainEvent domainEvent,
         IPushNotifier notifier,
         CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+        notifier.NotifyChatAsync(
+            domainEvent.ChatId,
+            ChatEventTypes.MessageSent,
+            new { domainEvent.MessageId, domainEvent.SenderId, domainEvent.SentAtUtc },
+            cancellationToken);
 
     public static Task Handle(
         MessageEditedDomainEvent domainEvent,
         IPushNotifier notifier,
         CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+        notifier.NotifyChatAsync(
+            domainEvent.ChatId,
+            ChatEventTypes.MessageEdited,
+            new { domainEvent.MessageId },
+            cancellationToken);
 
     public static Task Handle(
         MessageDeletedDomainEvent domainEvent,
         IPushNotifier notifier,
         CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+        notifier.NotifyChatAsync(
+            domainEvent.ChatId,
+            ChatEventTypes.MessageDeleted,
+            new { domainEvent.MessageId },
+            cancellationToken);
 
     public static Task Handle(
         MessageReactionUpdatedDomainEvent domainEvent,
         IPushNotifier notifier,
         CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+        notifier.NotifyChatAsync(
+            domainEvent.ChatId,
+            ChatEventTypes.MessageReactionUpdated,
+            new { domainEvent.MessageId },
+            cancellationToken);
 }
