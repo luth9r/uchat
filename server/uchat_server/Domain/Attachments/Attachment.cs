@@ -60,6 +60,36 @@ public sealed class Attachment : Entity
         Guid uploaderId,
         long sizeBytes,
         string contentType,
-        DateTime createdAtUtc) =>
-        throw new NotImplementedException();
+        DateTime createdAtUtc)
+    {
+        if (chatId == Guid.Empty)
+        {
+            return AttachmentErrors.EmptyChatId;
+        }
+
+        if (uploaderId == Guid.Empty)
+        {
+            return AttachmentErrors.EmptyUploaderId;
+        }
+
+        if (sizeBytes <= 0)
+        {
+            return AttachmentErrors.EmptyFile;
+        }
+
+        if (sizeBytes > DomainConstraints.AttachmentMaxBytes)
+        {
+            return AttachmentErrors.FileTooLarge;
+        }
+
+        Result<string> validContentType = Ensure.Text(contentType, AttachmentErrors.EmptyContentType)
+            .MaxLength(DomainConstraints.AttachmentContentTypeMaxLength, AttachmentErrors.ContentTypeTooLong);
+
+        if (validContentType.IsFailure)
+        {
+            return validContentType.Error;
+        }
+
+        return new Attachment(chatId, uploaderId, sizeBytes, validContentType.Value, createdAtUtc);
+    }
 }
