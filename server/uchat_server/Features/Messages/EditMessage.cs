@@ -55,9 +55,24 @@ public static class EditMessage
 
 public static class EditMessageHandler
 {
-    public static Task<Result> Handle(
+    public static async Task<Result> Handle(
         EditMessage.Command command,
         AppDbContext db,
-        CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+        CancellationToken cancellationToken)
+    {
+        var message = await db.FindMessageByIdAsync(command.MessageId, cancellationToken);
+        if (message is null)
+        {
+            return MessageErrors.NotFound;
+        }
+
+        var editResult = message.Edit(command.NewContent, command.ActorUserId);
+        if (editResult.IsFailure)
+        {
+            return editResult;
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+        return Result.Success();
+    }
 }

@@ -44,10 +44,14 @@ public static class LogoutUser
 
 public static class LogoutUserHandler
 {
-    public static Task<Result> Handle(
+    public static async Task<Result> Handle(
         LogoutUser.Command command,
         ISessionStore sessionStore,
         IPushNotifier notifier,
-        CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+        CancellationToken cancellationToken)
+    {
+        sessionStore.RevokeSession(command.UserId);
+        await notifier.DisconnectUserAsync(command.UserId, cancellationToken);
+        return Result.Success();
+    }
 }

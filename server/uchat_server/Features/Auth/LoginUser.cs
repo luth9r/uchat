@@ -46,12 +46,27 @@ public static class LoginUser
 
 public static class LoginUserHandler
 {
-    public static Task<Result<AuthResponse>> Handle(
+    public static async Task<Result<AuthResponse>> Handle(
         LoginUser.Command command,
         AppDbContext db,
         ISessionStore sessionStore,
         IPasswordHasher passwordHasher,
         IPushNotifier notifier,
-        CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+        CancellationToken cancellationToken)
+    {
+        var user = await db.FindUserByIdAsync(command.UserId, cancellationToken);
+        if (user is null || !passwordHasher.Verify(command.ClientAuthHash, user.PasswordHash))
+        {
+            return UserErrors.InvalidCredentials;
+        }
+
+        await notifier.DisconnectUserAsync(user.Id, cancellationToken);
+        var newSessionToken = sessionStore.IssueSession(user.Id);
+
+        return new AuthResponse(
+            user.Id,
+            newSessionToken,
+            user.PublicKey,
+            user.EncryptedPrivateKey);
+    }
 }

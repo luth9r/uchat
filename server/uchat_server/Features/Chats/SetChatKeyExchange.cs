@@ -56,10 +56,40 @@ public static class SetChatKeyExchange
 
 public static class SetChatKeyExchangeHandler
 {
-    public static Task<Result> Handle(
+    public static async Task<Result> Handle(
         SetChatKeyExchange.Command command,
         AppDbContext db,
         IPushNotifier notifier,
-        CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+        CancellationToken cancellationToken)
+    {
+        var chat = await db.Chats
+            .Include(c => c.Members)
+            .FirstOrDefaultAsync(c => c.Id == command.ChatId, cancellationToken);
+
+        if (chat is null)
+        {
+            return ChatErrors.NotFound;
+        }
+
+        var result = chat.SetKeyExchange(command.ActorUserId, command.KeyExchangePayload);
+        if (result.IsFailure)
+        {
+            return result.Error;
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+
+        await notifier.NotifyChatAsync(
+            chat.Id,
+            ChatEventTypes.ChatKeyUpdated,
+            new
+            {
+                ChatId = chat.Id,
+                InitiatorUserId = command.ActorUserId,
+                KeyExchangePayload = chat.KeyExchangePayload
+            },
+            cancellationToken);
+
+        return Result.Success();
+    }
 }

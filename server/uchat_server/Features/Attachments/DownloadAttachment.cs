@@ -55,11 +55,39 @@ public static class DownloadAttachment
 
 public static class DownloadAttachmentHandler
 {
-    public static Task<Result<GetAttachmentDownloadUrlResponse>> Handle(
+    public static async Task<Result<GetAttachmentDownloadUrlResponse>> Handle(
         DownloadAttachment.Query query,
         AppDbContext db,
         IAttachmentStore attachmentStore,
         IBlobUrlSigner urlSigner,
-        CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+        CancellationToken cancellationToken)
+    {
+        var attachment = await db.Attachments
+            .AsNoTracking()
+            .FirstOrDefaultAsync(a => a.Id == query.AttachmentId, cancellationToken);
+
+        if (attachment is null)
+        {
+            return AttachmentErrors.NotFound;
+        }
+
+        if (!await db.IsChatMemberAsync(attachment.ChatId, query.UserId, cancellationToken))
+        {
+            return AttachmentErrors.NotChatMember;
+        }
+
+        if (!await attachmentStore.ExistsAsync(attachment.Id, cancellationToken))
+        {
+            return AttachmentErrors.NotFound;
+        }
+
+        var presigned = urlSigner.CreateDownloadUrl(attachment.Id, DownloadAttachment.DownloadUrlTtl);
+
+        return new GetAttachmentDownloadUrlResponse(
+            attachment.Id,
+            presigned.Url,
+            attachment.SizeBytes,
+            attachment.ContentType,
+            presigned.ExpiresAtUtc);
+    }
 }
