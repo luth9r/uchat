@@ -1,0 +1,46 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:FluentAvalonia.UI.Controls"
+             xmlns:controls="using:uchat.App.Controls"
+             x:Class="uchat.App.Controls.ModalDialogOverlay"
+             x:Name="Root">
+  <Border Background="{DynamicResource ModalBackdropBrush}"
+          IsVisible="{Binding #Root.IsOpen}"
+          PointerPressed="OnBackdropPointerPressed">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                  VerticalScrollBarVisibility="Auto"
+                  HorizontalContentAlignment="Stretch">
+      <Grid Margin="12"
+            VerticalAlignment="Center"
+            HorizontalAlignment="Stretch">
+        <Border x:Name="ModalCard"
+                MaxWidth="{Binding #Root.DialogMaxWidth}"
+                MinWidth="0"
+                Padding="18"
+                HorizontalAlignment="Stretch"
+                Classes="modal-card">
+          <StackPanel Spacing="14">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+              <TextBlock Grid.Column="0"
+                         Text="{Binding #Root.Title}"
+                         Classes="h2"
+                         VerticalAlignment="Center"
+                         TextTrimming="CharacterEllipsis" />
+              <ContentPresenter Grid.Column="1"
+                                Content="{Binding #Root.HeaderAction}"
+                                VerticalAlignment="Center" />
+              <Button Grid.Column="2"
+                      Command="{Binding #Root.CloseCommand}"
+                      Classes="icon"
+                      ToolTip.Tip="Close">
+                <ui:SymbolIcon Symbol="Dismiss" FontSize="14" />
+              </Button>
+            </Grid>
+
+            <ContentPresenter Content="{Binding #Root.DialogContent}" />
+          </StackPanel>
+        </Border>
+      </Grid>
+    </ScrollViewer>
+  </Border>
+</UserControl>

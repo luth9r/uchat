@@ -1,0 +1,70 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:uchat.App.ViewModels"
+             xmlns:ui="using:FluentAvalonia.UI.Controls"
+             x:Class="uchat.App.Controls.ChatSearchBar"
+             x:DataType="vm:MainViewModel">
+  <Border Padding="12,8"
+          Background="{DynamicResource SurfaceElevatedBrush}"
+          BorderBrush="{DynamicResource BorderSubtleBrush}"
+          BorderThickness="0,0,0,1"
+          IsVisible="{Binding IsChatSearchOpen}">
+    <StackPanel Spacing="8">
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+        <TextBox x:Name="SearchInputBox"
+                 Grid.Column="0"
+                 Text="{Binding ChatSearchQuery}"
+                 Classes="input"
+                 Height="34"
+                 MinHeight="34"
+                 Watermark="Search messages in this chat..." />
+        <TextBlock Grid.Column="1"
+                   Text="{Binding ChatSearchSummary}"
+                   Classes="muted"
+                   FontSize="12"
+                   VerticalAlignment="Center" />
+        <Button Grid.Column="2"
+                Command="{Binding CloseChatSearchCommand}"
+                Classes="icon"
+                ToolTip.Tip="Close search">
+          <ui:SymbolIcon Symbol="Dismiss" FontSize="14" />
+        </Button>
+      </Grid>
+
+      <ScrollViewer MaxHeight="150"
+                    HorizontalScrollBarVisibility="Disabled"
+                    VerticalScrollBarVisibility="Auto"
+                    IsVisible="{Binding HasChatSearchResults}">
+        <ItemsControl ItemsSource="{Binding ChatSearchResults}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:MessageItemViewModel">
+              <Button Click="OnSearchResultClick"
+                      HorizontalAlignment="Stretch"
+                      HorizontalContentAlignment="Stretch"
+                      Padding="8,6"
+                      Margin="0,2"
+                      Background="{DynamicResource SubtleBadgeFillBrush}"
+                      CornerRadius="6">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                  <TextBlock Grid.Column="0"
+                             Text="{Binding SenderName}"
+                             FontSize="12"
+                             FontWeight="SemiBold"
+                             Opacity="0.85" />
+                  <TextBlock Grid.Column="1"
+                             Text="{Binding PreviewSummaryText}"
+                             FontSize="12"
+                             TextTrimming="CharacterEllipsis" />
+                  <TextBlock Grid.Column="2"
+                             Text="{Binding TimeText}"
+                             Classes="muted"
+                             FontSize="11" />
+                </Grid>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </StackPanel>
+  </Border>
+</UserControl>

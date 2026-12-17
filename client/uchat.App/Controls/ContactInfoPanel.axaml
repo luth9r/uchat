@@ -1,0 +1,165 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:uchat.App.ViewModels"
+             xmlns:controls="using:uchat.App.Controls"
+             xmlns:ui="using:FluentAvalonia.UI.Controls"
+             x:Class="uchat.App.Controls.ContactInfoPanel"
+             x:DataType="vm:MainViewModel">
+  <Border HorizontalAlignment="Stretch"
+          BorderThickness="1,0,0,0"
+          Classes="sidebar-surface">
+    <ScrollViewer Padding="16"
+                  HorizontalScrollBarVisibility="Disabled"
+                  VerticalScrollBarVisibility="Auto">
+      <StackPanel Spacing="18">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <TextBlock Grid.Column="0"
+                     Text="Contact Info"
+                     Classes="h2"
+                     VerticalAlignment="Center"
+                     TextTrimming="CharacterEllipsis" />
+          <Button Grid.Column="1"
+                  Command="{Binding ToggleContactInfoCommand}"
+                  Classes="icon"
+                  ToolTip.Tip="Close contact info">
+            <ui:SymbolIcon Symbol="Dismiss" FontSize="13" />
+          </Button>
+        </Grid>
+
+        <StackPanel Spacing="10" HorizontalAlignment="Center">
+          <controls:AvatarControl AvatarSize="80"
+                                  Initials="{Binding SelectedChat.Initials}"
+                                  AvatarBackground="{Binding SelectedChat.AvatarBackground}"
+                                  AvatarBitmap="{Binding SelectedChat.AvatarBitmap}" />
+          <TextBlock Text="{Binding SelectedChat.DisplayName}"
+                     FontSize="17"
+                     FontWeight="SemiBold"
+                     TextTrimming="CharacterEllipsis"
+                     HorizontalAlignment="Center"
+                     IsVisible="{Binding !IsRenamingContact}" />
+        </StackPanel>
+
+        <StackPanel Spacing="6" IsVisible="{Binding IsRenamingContact}">
+          <TextBlock Text="Local Contact Name" Classes="field-label" />
+          <TextBox Text="{Binding ContactNameDraft}" Classes="input" />
+          <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
+            <Button Content="Cancel" Command="{Binding CancelRenameContactCommand}" Classes="compact" />
+            <Button Content="Save" Command="{Binding SaveRenameContactCommand}" Classes="accent compact" />
+          </StackPanel>
+        </StackPanel>
+
+        <Separator />
+
+        <StackPanel Spacing="6">
+          <Button Command="{Binding BeginRenameContactCommand}"
+                  IsVisible="{Binding !IsRenamingContact}"
+                  Classes="action-row">
+            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+              <ui:SymbolIcon Symbol="Edit" FontSize="14" />
+              <TextBlock Text="Edit Name" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+
+          <Button Click="OnChooseAvatarClick"
+                  Classes="action-row">
+            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+              <ui:SymbolIcon Symbol="Add" FontSize="14" />
+              <TextBlock Text="Set Photo" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+
+          <Button Command="{Binding ClearContactAvatarCommand}"
+                  IsVisible="{Binding SelectedChat.HasAvatarImage}"
+                  Classes="action-row">
+            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+              <ui:SymbolIcon Symbol="Delete" FontSize="14" Foreground="{DynamicResource DangerForegroundBrush}" />
+              <TextBlock Text="Remove Photo" Foreground="{DynamicResource DangerForegroundBrush}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+
+        <Separator />
+
+        <StackPanel Spacing="8">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <StackPanel Grid.Column="0" Spacing="2">
+              <TextBlock Text="Messages" Classes="field-label" />
+              <TextBlock Text="{Binding ContactMessagesSummary}" Classes="muted" FontSize="11" />
+            </StackPanel>
+            <Button Grid.Column="1"
+                    Content="{Binding ContactMessagesFilterLabel}"
+                    Command="{Binding ToggleContactMessagesFilterCommand}"
+                    Classes="compact"
+                    ToolTip.Tip="Switch between contact messages and all messages" />
+          </Grid>
+
+          <ComboBox SelectedIndex="{Binding ContactMediaFilterIndex}"
+                    Classes="input"
+                    HorizontalAlignment="Stretch">
+            <ComboBoxItem Content="All types" />
+            <ComboBoxItem Content="Photos" />
+            <ComboBoxItem Content="GIFs" />
+            <ComboBoxItem Content="Videos" />
+            <ComboBoxItem Content="Audio" />
+            <ComboBoxItem Content="Files" />
+            <ComboBoxItem Content="Stickers" />
+          </ComboBox>
+
+          <TextBlock Text="No messages match"
+                     Classes="muted"
+                     FontSize="12"
+                     IsVisible="{Binding !HasContactMessages}" />
+
+          <ItemsControl ItemsSource="{Binding ContactMessages}"
+                        IsVisible="{Binding HasContactMessages}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:MessageItemViewModel">
+                <Button Click="OnContactMessageClick"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Stretch"
+                        Padding="10,8"
+                        Margin="0,2"
+                        CornerRadius="8"
+                        Background="{DynamicResource SubtleCardFillBrush}">
+                  <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                    <Button Grid.Column="0"
+                            Click="OnOpenMediaClick"
+                            IsVisible="{Binding HasAttachmentPreview}"
+                            Padding="0"
+                            Width="38"
+                            Height="38"
+                            CornerRadius="6"
+                            ClipToBounds="True"
+                            Background="Transparent"
+                            ToolTip.Tip="Open fullscreen">
+                      <Image Source="{Binding AttachmentPreviewBitmap}"
+                             Stretch="UniformToFill" />
+                    </Button>
+                    <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                        <TextBlock Grid.Column="0"
+                                   Text="{Binding SenderName}"
+                                   FontSize="11"
+                                   FontWeight="SemiBold"
+                                   Opacity="0.8"
+                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="1"
+                                   Text="{Binding TimeText}"
+                                   Classes="muted"
+                                   FontSize="11" />
+                      </Grid>
+                      <TextBlock Text="{Binding PreviewSummaryText}"
+                                 FontSize="12"
+                                 TextTrimming="CharacterEllipsis"
+                                 MaxLines="2" />
+                    </StackPanel>
+                  </Grid>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </Border>
+</UserControl>

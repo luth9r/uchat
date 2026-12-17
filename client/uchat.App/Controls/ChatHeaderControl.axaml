@@ -1,0 +1,55 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:uchat.App.ViewModels"
+             xmlns:controls="using:uchat.App.Controls"
+             xmlns:ui="using:FluentAvalonia.UI.Controls"
+             x:Class="uchat.App.Controls.ChatHeaderControl"
+             x:DataType="vm:MainViewModel">
+  <Border Padding="12,8"
+          BorderBrush="{DynamicResource BorderSubtleBrush}"
+          BorderThickness="0,0,0,1"
+          Background="{DynamicResource SurfaceMainBrush}">
+    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+      <Button Grid.Column="0"
+              Command="{Binding ToggleSidebarCommand}"
+              Classes="icon"
+              ToolTip.Tip="Toggle chats panel">
+        <ui:SymbolIcon Symbol="List" FontSize="15" />
+      </Button>
+
+      <Button Grid.Column="1"
+              Command="{Binding ToggleContactInfoCommand}"
+              Classes="header-trigger"
+              ToolTip.Tip="Contact info">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+          <controls:AvatarControl Grid.Column="0"
+                                  AvatarSize="36"
+                                  Initials="{Binding SelectedChat.Initials}"
+                                  AvatarBackground="{Binding SelectedChat.AvatarBackground}"
+                                  AvatarBitmap="{Binding SelectedChat.AvatarBitmap}" />
+
+          <TextBlock Grid.Column="1"
+                     Text="{Binding SelectedChat.DisplayName}"
+                     FontSize="15"
+                     FontWeight="SemiBold"
+                     VerticalAlignment="Center"
+                     TextTrimming="CharacterEllipsis" />
+        </Grid>
+      </Button>
+
+      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
+        <Button Command="{Binding ToggleChatSearchCommand}"
+                Classes="icon"
+                ToolTip.Tip="Search messages in chat">
+          <ui:SymbolIcon Symbol="Find" FontSize="15" />
+        </Button>
+
+        <Button Command="{Binding ToggleContactInfoCommand}"
+                Classes="icon"
+                ToolTip.Tip="Contact info">
+          <ui:SymbolIcon Symbol="ContactInfo" FontSize="15" />
+        </Button>
+      </StackPanel>
+    </Grid>
+  </Border>
+</UserControl>
