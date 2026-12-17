@@ -1,11 +1,12 @@
 using System.Text.Json;
+using uchat.Contracts;
 
 namespace uchat.App.Services;
 
 public sealed record ClientConfig(
     string DefaultServerUrl = "http://127.0.0.1:5000",
-    long MaxAttachmentBytes = 52_428_800,
-    int HistoryPageSize = 50)
+    long MaxAttachmentBytes = ProtocolLimits.AttachmentMaxBytes,
+    int HistoryPageSize = ProtocolLimits.DefaultHistoryPageSize)
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
