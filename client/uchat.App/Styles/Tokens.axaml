@@ -1,0 +1,7 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <SolidColorBrush x:Key="AppBackgroundBrush" Color="#111317" />
+  <SolidColorBrush x:Key="SurfaceBrush" Color="#191D24" />
+  <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F3F5F8" />
+  <SolidColorBrush x:Key="TextSecondaryBrush" Color="#9AA4B2" />
+</ResourceDictionary>
