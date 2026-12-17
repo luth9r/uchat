@@ -3,6 +3,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Microsoft.Extensions.DependencyInjection;
 using uchat.App.DependencyInjection;
+using uchat.App.Services;
 using uchat.App.ViewModels;
 using uchat.App.Views;
 
@@ -33,7 +34,10 @@ public sealed partial class App : Application
             {
                 var provider = Services;
                 Services = null;
-                provider?.Dispose();
+                if (provider is not null)
+                {
+                    UiPlatformHelper.RunSafe(() => provider.DisposeAsync().AsTask());
+                }
             };
             desktop.MainWindow = window;
         }
