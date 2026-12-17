@@ -1,7 +1,154 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <SolidColorBrush x:Key="AppBackgroundBrush" Color="#111317" />
-  <SolidColorBrush x:Key="SurfaceBrush" Color="#191D24" />
-  <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F3F5F8" />
-  <SolidColorBrush x:Key="TextSecondaryBrush" Color="#9AA4B2" />
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Default">
+      <!-- Core surfaces -->
+      <SolidColorBrush x:Key="SurfaceMainBrush" Color="#1C1C1C" />
+      <SolidColorBrush x:Key="SurfaceElevatedBrush" Color="#1F1F1F" />
+      <SolidColorBrush x:Key="SurfaceSidebarBrush" Color="#242424" />
+      <SolidColorBrush x:Key="SurfaceInputChipBrush" Color="#262626" />
+      <SolidColorBrush x:Key="SurfaceModalBrush" Color="#2C2C2C" />
+      <SolidColorBrush x:Key="SurfaceFloatingBrush" Color="#2E2E2E" />
+
+      <!-- Borders -->
+      <SolidColorBrush x:Key="BorderSubtleBrush" Color="#14FFFFFF" />
+      <SolidColorBrush x:Key="BorderCardBrush" Color="#18FFFFFF" />
+      <SolidColorBrush x:Key="BorderControlBrush" Color="#1FFFFFFF" />
+      <SolidColorBrush x:Key="BorderAttachmentBrush" Color="#22FFFFFF" />
+      <SolidColorBrush x:Key="BorderElevatedBrush" Color="#26FFFFFF" />
+      <SolidColorBrush x:Key="BorderFloatingBrush" Color="#33FFFFFF" />
+
+      <!-- Interactive translucent fills -->
+      <SolidColorBrush x:Key="SubtleFillBrush" Color="#0FFFFFFF" />
+      <SolidColorBrush x:Key="SubtleHeaderHoverBrush" Color="#12FFFFFF" />
+      <SolidColorBrush x:Key="SubtleCardFillBrush" Color="#1AFFFFFF" />
+      <SolidColorBrush x:Key="SubtleActionHoverBrush" Color="#1CFFFFFF" />
+      <SolidColorBrush x:Key="SubtleIconHoverBrush" Color="#1FFFFFFF" />
+      <SolidColorBrush x:Key="SubtleBadgeFillBrush" Color="#26FFFFFF" />
+
+      <!-- Overlays -->
+      <SolidColorBrush x:Key="ModalBackdropBrush" Color="#B0000000" />
+      <SolidColorBrush x:Key="FullscreenBackdropBrush" Color="#E6000000" />
+      <SolidColorBrush x:Key="FullscreenNavBrush" Color="#B0242424" />
+
+      <!-- Semantic accents -->
+      <SolidColorBrush x:Key="AccentReplyBrush" Color="#60CDFF" />
+      <SolidColorBrush x:Key="UnreadBadgeBrush" Color="#8E7CFF" />
+      <SolidColorBrush x:Key="UnreadBadgeForegroundBrush" Color="#111111" />
+      <SolidColorBrush x:Key="DangerForegroundBrush" Color="#FF7B7B" />
+      <SolidColorBrush x:Key="DangerTextBrush" Color="#FF9E9E" />
+      <SolidColorBrush x:Key="DangerSurfaceBrush" Color="#2B1A1A" />
+      <SolidColorBrush x:Key="DangerBorderBrush" Color="#66FF7B7B" />
+
+      <!-- Message bubbles -->
+      <SolidColorBrush x:Key="BubblePeerBackgroundBrush" Color="#2C2C2C" />
+      <SolidColorBrush x:Key="BubblePeerBorderBrush" Color="#16FFFFFF" />
+      <SolidColorBrush x:Key="BubbleMineBackgroundBrush" Color="#213847" />
+      <SolidColorBrush x:Key="BubbleMineBorderBrush" Color="#4560CDFF" />
+      <SolidColorBrush x:Key="BubbleHighlightBackgroundBrush" Color="#38FFD166" />
+      <SolidColorBrush x:Key="BubbleHighlightBorderBrush" Color="#FFFFD166" />
+      <SolidColorBrush x:Key="BubbleSelectedBackgroundBrush" Color="#338E7CFF" />
+      <SolidColorBrush x:Key="BubbleSelectedBorderBrush" Color="#FF8E7CFF" />
+    </ResourceDictionary>
+
+    <ResourceDictionary x:Key="Dark">
+      <!-- Core surfaces -->
+      <SolidColorBrush x:Key="SurfaceMainBrush" Color="#1C1C1C" />
+      <SolidColorBrush x:Key="SurfaceElevatedBrush" Color="#1F1F1F" />
+      <SolidColorBrush x:Key="SurfaceSidebarBrush" Color="#242424" />
+      <SolidColorBrush x:Key="SurfaceInputChipBrush" Color="#262626" />
+      <SolidColorBrush x:Key="SurfaceModalBrush" Color="#2C2C2C" />
+      <SolidColorBrush x:Key="SurfaceFloatingBrush" Color="#2E2E2E" />
+
+      <!-- Borders -->
+      <SolidColorBrush x:Key="BorderSubtleBrush" Color="#14FFFFFF" />
+      <SolidColorBrush x:Key="BorderCardBrush" Color="#18FFFFFF" />
+      <SolidColorBrush x:Key="BorderControlBrush" Color="#1FFFFFFF" />
+      <SolidColorBrush x:Key="BorderAttachmentBrush" Color="#22FFFFFF" />
+      <SolidColorBrush x:Key="BorderElevatedBrush" Color="#26FFFFFF" />
+      <SolidColorBrush x:Key="BorderFloatingBrush" Color="#33FFFFFF" />
+
+      <!-- Interactive translucent fills -->
+      <SolidColorBrush x:Key="SubtleFillBrush" Color="#0FFFFFFF" />
+      <SolidColorBrush x:Key="SubtleHeaderHoverBrush" Color="#12FFFFFF" />
+      <SolidColorBrush x:Key="SubtleCardFillBrush" Color="#1AFFFFFF" />
+      <SolidColorBrush x:Key="SubtleActionHoverBrush" Color="#1CFFFFFF" />
+      <SolidColorBrush x:Key="SubtleIconHoverBrush" Color="#1FFFFFFF" />
+      <SolidColorBrush x:Key="SubtleBadgeFillBrush" Color="#26FFFFFF" />
+
+      <!-- Overlays -->
+      <SolidColorBrush x:Key="ModalBackdropBrush" Color="#B0000000" />
+      <SolidColorBrush x:Key="FullscreenBackdropBrush" Color="#E6000000" />
+      <SolidColorBrush x:Key="FullscreenNavBrush" Color="#B0242424" />
+
+      <!-- Semantic accents -->
+      <SolidColorBrush x:Key="AccentReplyBrush" Color="#60CDFF" />
+      <SolidColorBrush x:Key="UnreadBadgeBrush" Color="#8E7CFF" />
+      <SolidColorBrush x:Key="UnreadBadgeForegroundBrush" Color="#111111" />
+      <SolidColorBrush x:Key="DangerForegroundBrush" Color="#FF7B7B" />
+      <SolidColorBrush x:Key="DangerTextBrush" Color="#FF9E9E" />
+      <SolidColorBrush x:Key="DangerSurfaceBrush" Color="#2B1A1A" />
+      <SolidColorBrush x:Key="DangerBorderBrush" Color="#66FF7B7B" />
+
+      <!-- Message bubbles -->
+      <SolidColorBrush x:Key="BubblePeerBackgroundBrush" Color="#2C2C2C" />
+      <SolidColorBrush x:Key="BubblePeerBorderBrush" Color="#16FFFFFF" />
+      <SolidColorBrush x:Key="BubbleMineBackgroundBrush" Color="#213847" />
+      <SolidColorBrush x:Key="BubbleMineBorderBrush" Color="#4560CDFF" />
+      <SolidColorBrush x:Key="BubbleHighlightBackgroundBrush" Color="#38FFD166" />
+      <SolidColorBrush x:Key="BubbleHighlightBorderBrush" Color="#FFFFD166" />
+      <SolidColorBrush x:Key="BubbleSelectedBackgroundBrush" Color="#338E7CFF" />
+      <SolidColorBrush x:Key="BubbleSelectedBorderBrush" Color="#FF8E7CFF" />
+    </ResourceDictionary>
+
+    <ResourceDictionary x:Key="Light">
+      <!-- Core surfaces -->
+      <SolidColorBrush x:Key="SurfaceMainBrush" Color="#F7F7F8" />
+      <SolidColorBrush x:Key="SurfaceElevatedBrush" Color="#EFEFF2" />
+      <SolidColorBrush x:Key="SurfaceSidebarBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="SurfaceInputChipBrush" Color="#EBEBF0" />
+      <SolidColorBrush x:Key="SurfaceModalBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="SurfaceFloatingBrush" Color="#FFFFFF" />
+
+      <!-- Borders -->
+      <SolidColorBrush x:Key="BorderSubtleBrush" Color="#14000000" />
+      <SolidColorBrush x:Key="BorderCardBrush" Color="#1F000000" />
+      <SolidColorBrush x:Key="BorderControlBrush" Color="#24000000" />
+      <SolidColorBrush x:Key="BorderAttachmentBrush" Color="#24000000" />
+      <SolidColorBrush x:Key="BorderElevatedBrush" Color="#2E000000" />
+      <SolidColorBrush x:Key="BorderFloatingBrush" Color="#2E000000" />
+
+      <!-- Interactive translucent fills -->
+      <SolidColorBrush x:Key="SubtleFillBrush" Color="#0A000000" />
+      <SolidColorBrush x:Key="SubtleHeaderHoverBrush" Color="#0F000000" />
+      <SolidColorBrush x:Key="SubtleCardFillBrush" Color="#0D000000" />
+      <SolidColorBrush x:Key="SubtleActionHoverBrush" Color="#14000000" />
+      <SolidColorBrush x:Key="SubtleIconHoverBrush" Color="#14000000" />
+      <SolidColorBrush x:Key="SubtleBadgeFillBrush" Color="#14000000" />
+
+      <!-- Overlays -->
+      <SolidColorBrush x:Key="ModalBackdropBrush" Color="#66000000" />
+      <SolidColorBrush x:Key="FullscreenBackdropBrush" Color="#E6000000" />
+      <SolidColorBrush x:Key="FullscreenNavBrush" Color="#CCFFFFFF" />
+
+      <!-- Semantic accents -->
+      <SolidColorBrush x:Key="AccentReplyBrush" Color="#0067C0" />
+      <SolidColorBrush x:Key="UnreadBadgeBrush" Color="#6B5CE7" />
+      <SolidColorBrush x:Key="UnreadBadgeForegroundBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="DangerForegroundBrush" Color="#C42B1C" />
+      <SolidColorBrush x:Key="DangerTextBrush" Color="#9E1F14" />
+      <SolidColorBrush x:Key="DangerSurfaceBrush" Color="#FDE7E9" />
+      <SolidColorBrush x:Key="DangerBorderBrush" Color="#66C42B1C" />
+
+      <!-- Message bubbles -->
+      <SolidColorBrush x:Key="BubblePeerBackgroundBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="BubblePeerBorderBrush" Color="#18000000" />
+      <SolidColorBrush x:Key="BubbleMineBackgroundBrush" Color="#DCEEFF" />
+      <SolidColorBrush x:Key="BubbleMineBorderBrush" Color="#550067C0" />
+      <SolidColorBrush x:Key="BubbleHighlightBackgroundBrush" Color="#45FFD166" />
+      <SolidColorBrush x:Key="BubbleHighlightBorderBrush" Color="#FFD18A00" />
+      <SolidColorBrush x:Key="BubbleSelectedBackgroundBrush" Color="#296B5CE7" />
+      <SolidColorBrush x:Key="BubbleSelectedBorderBrush" Color="#FF6B5CE7" />
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
 </ResourceDictionary>

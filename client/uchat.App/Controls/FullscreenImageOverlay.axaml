@@ -1,0 +1,74 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:uchat.App.ViewModels"
+             xmlns:ui="using:FluentAvalonia.UI.Controls"
+             x:Class="uchat.App.Controls.FullscreenImageOverlay"
+             x:DataType="vm:MainViewModel">
+  <Border Background="{DynamicResource FullscreenBackdropBrush}"
+          IsVisible="{Binding HasFullscreenImage}"
+          PointerPressed="OnBackdropPointerPressed">
+    <Grid RowDefinitions="Auto,*" Margin="16">
+      <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8" Margin="0,0,0,12">
+        <TextBlock Grid.Column="0"
+                   Text="{Binding FullscreenImageMessage.AttachmentFileName}"
+                   FontSize="14"
+                   FontWeight="SemiBold"
+                   VerticalAlignment="Center"
+                   TextTrimming="CharacterEllipsis" />
+        <Button Grid.Column="1"
+                Content="Show in chat"
+                Command="{Binding ShowInChatFromFullscreenCommand}"
+                Classes="copy-btn"
+                ToolTip.Tip="Jump to this message in chat" />
+        <Button Grid.Column="2"
+                Click="OnDownloadClick"
+                Classes="icon"
+                ToolTip.Tip="Download">
+          <ui:SymbolIcon Symbol="Download" FontSize="15" />
+        </Button>
+        <Button Grid.Column="3"
+                Command="{Binding CloseFullscreenImageCommand}"
+                Classes="icon"
+                ToolTip.Tip="Close">
+          <ui:SymbolIcon Symbol="Dismiss" FontSize="15" />
+        </Button>
+      </Grid>
+
+      <Grid Grid.Row="1">
+        <Image x:Name="FullscreenImage"
+               Source="{Binding FullscreenImageMessage.AttachmentPreviewBitmap}"
+               Stretch="Uniform"
+               HorizontalAlignment="Center"
+               VerticalAlignment="Center" />
+
+        <Button x:Name="FullscreenPrevButton"
+                Command="{Binding PreviousFullscreenImageCommand}"
+                IsEnabled="{Binding CanNavigatePreviousImage}"
+                Classes="icon"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Center"
+                Margin="8,0"
+                Background="{DynamicResource FullscreenNavBrush}"
+                BorderBrush="{DynamicResource BorderElevatedBrush}"
+                BorderThickness="1"
+                ToolTip.Tip="Previous image">
+          <ui:SymbolIcon Symbol="ChevronLeft" FontSize="15" />
+        </Button>
+
+        <Button x:Name="FullscreenNextButton"
+                Command="{Binding NextFullscreenImageCommand}"
+                IsEnabled="{Binding CanNavigateNextImage}"
+                Classes="icon"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Center"
+                Margin="8,0"
+                Background="{DynamicResource FullscreenNavBrush}"
+                BorderBrush="{DynamicResource BorderElevatedBrush}"
+                BorderThickness="1"
+                ToolTip.Tip="Next image">
+          <ui:SymbolIcon Symbol="ChevronRight" FontSize="15" />
+        </Button>
+      </Grid>
+    </Grid>
+  </Border>
+</UserControl>

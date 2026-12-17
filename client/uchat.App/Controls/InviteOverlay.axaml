@@ -1,0 +1,103 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:uchat.App.ViewModels"
+             xmlns:controls="using:uchat.App.Controls"
+             x:Class="uchat.App.Controls.InviteOverlay"
+             x:DataType="vm:MainViewModel">
+  <controls:ModalDialogOverlay Title="Invites &amp; New Chat"
+                               IsOpen="{Binding IsInvitePanelOpen}"
+                               CloseCommand="{Binding CloseInvitePanelCommand}">
+    <controls:ModalDialogOverlay.DialogContent>
+    <StackPanel Spacing="14">
+      <StackPanel Spacing="8">
+        <TextBlock Text="Join an existing chat invite"
+                   Classes="field-label"
+                   TextTrimming="CharacterEllipsis" />
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <TextBox Grid.Column="0"
+                   Text="{Binding AcceptInviteInput}"
+                   Classes="input"
+                   MinWidth="0"
+                   Watermark="Paste invite code or URI..." />
+          <Button Grid.Column="1"
+                  Content="Join"
+                  Command="{Binding AcceptInviteCommand}"
+                  Padding="14,0"
+                  Classes="accent primary" />
+        </Grid>
+      </StackPanel>
+
+      <Separator />
+
+      <Border Padding="10,8"
+              CornerRadius="8"
+              Background="{DynamicResource DangerSurfaceBrush}"
+              BorderBrush="{DynamicResource DangerBorderBrush}"
+              BorderThickness="1"
+              IsVisible="{Binding InviteError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+        <TextBlock Text="{Binding InviteError}"
+                   Foreground="{DynamicResource DangerTextBrush}"
+                   FontSize="12"
+                   TextWrapping="Wrap" />
+      </Border>
+
+      <StackPanel Spacing="10">
+        <TextBlock Text="Create a single-use invite"
+                   Classes="field-label"
+                   TextTrimming="CharacterEllipsis" />
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <ComboBox Grid.Column="0"
+                    SelectedIndex="{Binding InviteTypeIndex}"
+                    Classes="input"
+                    MinWidth="0"
+                    HorizontalAlignment="Stretch">
+            <ComboBoxItem>
+              <TextBlock Text="Registration Invite" TextTrimming="CharacterEllipsis" />
+            </ComboBoxItem>
+            <ComboBoxItem>
+              <TextBlock Text="Direct 1-on-1 Chat Invite" TextTrimming="CharacterEllipsis" />
+            </ComboBoxItem>
+          </ComboBox>
+          <Button Grid.Column="1"
+                  Content="Generate"
+                  Command="{Binding GenerateInviteCommand}"
+                  Padding="14,0"
+                  Classes="secondary" />
+        </Grid>
+
+        <TextBlock Text="{Binding RegistrationQuotaText}"
+                   Classes="muted"
+                   FontSize="12"
+                   IsVisible="{Binding ShowRegistrationQuota}" />
+
+        <Grid ColumnDefinitions="*,Auto"
+              ColumnSpacing="6"
+              IsVisible="{Binding GeneratedInviteUri, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+          <Border Grid.Column="0" Classes="readonly-box">
+            <TextBlock Text="{Binding GeneratedInviteUri}"
+                       FontSize="12"
+                       Opacity="0.85"
+                       VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis" />
+          </Border>
+          <Button Grid.Column="1"
+                  Content="Copy"
+                  Click="OnCopyInviteUriClick"
+                  Classes="copy-btn" />
+        </Grid>
+
+        <Border Background="White"
+                CornerRadius="8"
+                Padding="10"
+                MaxWidth="180"
+                MaxHeight="180"
+                HorizontalAlignment="Center"
+                IsVisible="{Binding GeneratedQrBitmap, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <Image Source="{Binding GeneratedQrBitmap}"
+                 Stretch="Uniform" />
+        </Border>
+      </StackPanel>
+    </StackPanel>
+    </controls:ModalDialogOverlay.DialogContent>
+  </controls:ModalDialogOverlay>
+</UserControl>

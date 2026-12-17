@@ -1,0 +1,162 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:uchat.App.ViewModels"
+             xmlns:controls="using:uchat.App.Controls"
+             xmlns:ui="using:FluentAvalonia.UI.Controls"
+             x:Class="uchat.App.Controls.SettingsOverlay"
+             x:DataType="vm:MainViewModel">
+  <controls:ModalDialogOverlay Title="Settings"
+                               IsOpen="{Binding IsSettingsOpen}"
+                               CloseCommand="{Binding CloseSettingsCommand}">
+    <controls:ModalDialogOverlay.HeaderAction>
+      <Button Command="{Binding ToggleThemeCommand}"
+              Classes="icon"
+              ToolTip.Tip="{Binding ThemeToggleLabel}">
+        <TextBlock Text="{Binding ThemeToggleIcon}"
+                   FontSize="15"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center" />
+      </Button>
+    </controls:ModalDialogOverlay.HeaderAction>
+
+    <controls:ModalDialogOverlay.DialogContent>
+    <StackPanel Spacing="14">
+      <!-- Account -->
+      <StackPanel Spacing="6">
+        <TextBlock Text="Account" Classes="field-label" />
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <Border Grid.Column="0" Classes="readonly-box" Padding="10,0,4,0">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+              <TextBlock Grid.Column="0"
+                         Text="{Binding DisplayedAccountIdText}"
+                         FontSize="11"
+                         Opacity="0.85"
+                         VerticalAlignment="Center"
+                         TextTrimming="CharacterEllipsis" />
+              <Button Grid.Column="1"
+                      Command="{Binding ToggleAccountIdVisibilityCommand}"
+                      Classes="subtle-icon"
+                      ToolTip.Tip="{Binding AccountIdEyeToolTip}">
+                <TextBlock Text="👁"
+                           FontSize="12"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center" />
+              </Button>
+            </Grid>
+          </Border>
+          <Button Grid.Column="1"
+                  Content="Copy"
+                  Click="OnCopyAccountIdClick"
+                  Classes="copy-btn" />
+        </Grid>
+      </StackPanel>
+
+      <Separator />
+
+      <!-- Messaging & Privacy -->
+      <StackPanel Spacing="8">
+        <TextBlock Text="Messaging &amp; Privacy" Classes="field-label" />
+
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <TextBlock Grid.Column="0"
+                     Text="Send message with Enter"
+                     FontSize="13"
+                     VerticalAlignment="Center"
+                     TextTrimming="CharacterEllipsis" />
+          <ToggleSwitch Grid.Column="1"
+                        IsChecked="{Binding SendWithEnter}"
+                        OnContent=""
+                        OffContent=""
+                        MinWidth="0" />
+        </Grid>
+
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <TextBlock Grid.Column="0"
+                     Text="Auto-load image previews"
+                     FontSize="13"
+                     VerticalAlignment="Center"
+                     TextTrimming="CharacterEllipsis" />
+          <ToggleSwitch Grid.Column="1"
+                        IsChecked="{Binding AutoLoadImagePreviews}"
+                        OnContent=""
+                        OffContent=""
+                        MinWidth="0" />
+        </Grid>
+
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <TextBlock Grid.Column="0"
+                     Text="Double-click"
+                     FontSize="13"
+                     VerticalAlignment="Center"
+                     TextTrimming="CharacterEllipsis" />
+          <ComboBox Grid.Column="1"
+                    SelectedIndex="{Binding DoubleClickActionIndex}"
+                    Classes="input"
+                    Width="150">
+            <ComboBoxItem Content="Reply" />
+            <ComboBoxItem Content="Quick React ❤️" />
+            <ComboBoxItem Content="Off" />
+          </ComboBox>
+        </Grid>
+      </StackPanel>
+
+      <Separator />
+
+      <!-- Security -->
+      <StackPanel Spacing="8">
+        <TextBlock Text="Security" Classes="field-label" />
+
+        <Button Command="{Binding ToggleChangePasswordCommand}"
+                HorizontalAlignment="Stretch"
+                Classes="secondary">
+          <TextBlock Text="Change Master Password" TextTrimming="CharacterEllipsis" />
+        </Button>
+
+        <StackPanel Spacing="10" IsVisible="{Binding IsChangingPassword}">
+          <controls:FormField Label="Current Master Password"
+                              Text="{Binding CurrentPasswordInput}"
+                              IsPassword="True"
+                              Watermark="Enter current password" />
+          <controls:FormField Label="New Master Password"
+                              Text="{Binding NewPasswordInput}"
+                              IsPassword="True"
+                              Watermark="Enter new password" />
+          <controls:FormField Label="Confirm New Password"
+                              Text="{Binding ConfirmNewPasswordInput}"
+                              IsPassword="True"
+                              Watermark="Repeat new password" />
+          <Button Content="Update Password"
+                  Command="{Binding SubmitChangePasswordCommand}"
+                  IsEnabled="{Binding !IsBusy}"
+                  HorizontalAlignment="Stretch"
+                  Classes="accent primary" />
+        </StackPanel>
+
+        <TextBlock Text="{Binding PasswordChangeMessage}"
+                   Classes="muted"
+                   TextWrapping="Wrap"
+                   IsVisible="{Binding PasswordChangeMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      </StackPanel>
+
+      <Separator />
+
+      <StackPanel Spacing="8">
+        <Button Command="{Binding OpenInvitePanelCommand}"
+                HorizontalAlignment="Stretch"
+                Classes="accent primary">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <ui:SymbolIcon Symbol="Add" FontSize="14" />
+            <TextBlock Text="Invites &amp; New Chat" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+        </Button>
+
+        <Button Command="{Binding LogoutCommand}"
+                HorizontalAlignment="Stretch"
+                Classes="secondary">
+          <TextBlock Text="Log Out" Foreground="{DynamicResource DangerForegroundBrush}" />
+        </Button>
+      </StackPanel>
+    </StackPanel>
+    </controls:ModalDialogOverlay.DialogContent>
+  </controls:ModalDialogOverlay>
+</UserControl>

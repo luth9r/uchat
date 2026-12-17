@@ -1,0 +1,323 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:uchat.App.ViewModels"
+             xmlns:services="using:uchat.App.Services"
+             xmlns:ui="using:FluentAvalonia.UI.Controls"
+             x:Class="uchat.App.Controls.MessageBubble"
+             x:DataType="vm:MessageItemViewModel">
+  <StackPanel Spacing="4">
+    <Border IsVisible="{Binding ShowDateSeparator}"
+            Classes="empty-pill"
+            Padding="12,4"
+            Margin="0,8,0,4"
+            HorizontalAlignment="Center">
+      <TextBlock Text="{Binding DateSeparatorText}"
+                 Classes="muted"
+                 FontSize="11"
+                 FontWeight="SemiBold"
+                 Opacity="0.85" />
+    </Border>
+
+    <Border IsVisible="{Binding ShowUnreadSeparator}"
+            Background="{DynamicResource SurfaceElevatedBrush}"
+            BorderBrush="{DynamicResource AccentReplyBrush}"
+            BorderThickness="0,1,0,1"
+            Padding="12,5"
+            Margin="0,6,0,6"
+            HorizontalAlignment="Stretch">
+      <TextBlock Text="Unread messages"
+                 Foreground="{DynamicResource AccentReplyBrush}"
+                 FontSize="11"
+                 FontWeight="SemiBold"
+                 HorizontalAlignment="Center" />
+    </Border>
+
+    <Border x:Name="BubbleBorder"
+            Margin="0,4"
+            Padding="12,10"
+            CornerRadius="10"
+            MinWidth="120"
+            MaxWidth="520"
+            Gestures.IsHoldingEnabled="True"
+            Holding="OnBubbleHolding"
+            DoubleTapped="OnBubbleDoubleTapped"
+            PointerPressed="OnBubblePointerPressed"
+            HorizontalAlignment="{Binding BubbleAlignment}"
+            Classes="message-bubble"
+            Classes.mine="{Binding IsMine}"
+            Classes.highlighted="{Binding IsHighlighted}"
+            Classes.selected="{Binding IsSelected}"
+            BorderThickness="1">
+    <Border.ContextFlyout>
+      <MenuFlyout>
+        <MenuItem Header="Reply"
+                  Click="OnReplyMessageClick"
+                  IsVisible="{Binding IsNotDeleted}">
+          <MenuItem.Icon>
+            <ui:SymbolIcon Symbol="Undo" />
+          </MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="Open"
+                  Click="OnOpenImageClick"
+                  IsVisible="{Binding HasAttachmentPreview}">
+          <MenuItem.Icon>
+            <ui:SymbolIcon Symbol="ZoomIn" />
+          </MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="Download"
+                  Click="OnDownloadAttachmentClick"
+                  IsVisible="{Binding HasAttachment}">
+          <MenuItem.Icon>
+            <ui:SymbolIcon Symbol="Download" />
+          </MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="React">
+          <MenuItem Header="👍" Click="OnQuickReactionClick" Tag="👍" />
+          <MenuItem Header="❤️" Click="OnQuickReactionClick" Tag="❤️" />
+          <MenuItem Header="😂" Click="OnQuickReactionClick" Tag="😂" />
+          <MenuItem Header="😮" Click="OnQuickReactionClick" Tag="😮" />
+          <MenuItem Header="😢" Click="OnQuickReactionClick" Tag="😢" />
+          <MenuItem Header="🔥" Click="OnQuickReactionClick" Tag="🔥" />
+        </MenuItem>
+        <MenuItem Header="Copy Text"
+                  Click="OnCopyMessageClick"
+                  IsVisible="{Binding CanCopyText}">
+          <MenuItem.Icon>
+            <ui:SymbolIcon Symbol="Copy" />
+          </MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="Select"
+                  Click="OnSelectMessageClick"
+                  IsVisible="{Binding IsNotDeleted}">
+          <MenuItem.Icon>
+            <ui:SymbolIcon Symbol="Checkmark" />
+          </MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="Edit"
+                  Click="OnEditMessageClick"
+                  IsVisible="{Binding CanModify}">
+          <MenuItem.Icon>
+            <ui:SymbolIcon Symbol="Edit" />
+          </MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="Delete"
+                  Click="OnDeleteMessageClick"
+                  IsVisible="{Binding CanModify}"
+                  Foreground="{DynamicResource DangerForegroundBrush}">
+          <MenuItem.Icon>
+            <ui:SymbolIcon Symbol="Delete" Foreground="{DynamicResource DangerForegroundBrush}" />
+          </MenuItem.Icon>
+        </MenuItem>
+        <Separator />
+        <MenuItem Header="{Binding ExactTimeText}"
+                  IsEnabled="False" />
+      </MenuFlyout>
+    </Border.ContextFlyout>
+
+    <StackPanel Spacing="6">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <Border IsVisible="{Binding IsSelected}"
+                  Background="{DynamicResource UnreadBadgeBrush}"
+                  CornerRadius="999"
+                  Width="16"
+                  Height="16"
+                  VerticalAlignment="Center">
+            <TextBlock Text="✓"
+                       Foreground="{DynamicResource UnreadBadgeForegroundBrush}"
+                       FontSize="10"
+                       FontWeight="Bold"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center" />
+          </Border>
+          <TextBlock Text="{Binding SenderName}"
+                     FontSize="12"
+                     FontWeight="SemiBold"
+                     Opacity="0.85"
+                     VerticalAlignment="Center"
+                     TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+        <StackPanel Grid.Column="1"
+                    Orientation="Horizontal"
+                    Spacing="6"
+                    VerticalAlignment="Center">
+          <TextBlock Text="edited"
+                     Classes="muted"
+                     VerticalAlignment="Center"
+                     IsVisible="{Binding IsEdited}" />
+          <TextBlock Text="{Binding TimeText}"
+                     Classes="muted"
+                     VerticalAlignment="Center" />
+          <StackPanel Classes="bubble-actions"
+                      Orientation="Horizontal"
+                      Spacing="2"
+                      VerticalAlignment="Center">
+            <Button x:Name="ReactButton"
+                    Classes="subtle-icon"
+                    IsVisible="{Binding CanReact}"
+                    ToolTip.Tip="Add reaction">
+              <TextBlock Text="☺" FontSize="12" />
+              <Button.Flyout>
+                <Flyout Placement="BottomEdgeAlignedRight">
+                  <ItemsControl ItemsSource="{x:Static services:StickerCatalog.QuickReactions}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" Spacing="2" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="x:String">
+                        <Button Content="{Binding}"
+                                Click="OnQuickReactionClick"
+                                Tag="{Binding}"
+                                Classes="reaction-chip" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </Flyout>
+              </Button.Flyout>
+            </Button>
+            <Button x:Name="MoreButton"
+                    Classes="subtle-icon"
+                    IsVisible="{Binding ShowMenuButton}"
+                    Click="OnMoreMenuClick"
+                    ToolTip.Tip="Message actions">
+              <ui:SymbolIcon Symbol="More" FontSize="13" />
+            </Button>
+          </StackPanel>
+        </StackPanel>
+      </Grid>
+
+      <Button Click="OnReplyQuoteClick"
+              IsVisible="{Binding HasReply}"
+              HorizontalAlignment="Stretch"
+              HorizontalContentAlignment="Stretch"
+              Padding="8,5"
+              CornerRadius="6"
+              Background="{DynamicResource SubtleCardFillBrush}"
+              BorderBrush="{DynamicResource AccentReplyBrush}"
+              BorderThickness="3,0,0,0"
+              ToolTip.Tip="Jump to original message">
+        <StackPanel Spacing="1">
+          <TextBlock Text="{Binding ReplyToSenderName}"
+                     FontSize="11"
+                     FontWeight="SemiBold"
+                     Foreground="{DynamicResource AccentReplyBrush}"
+                     TextTrimming="CharacterEllipsis" />
+          <TextBlock Text="{Binding ReplyToPreview}"
+                     FontSize="12"
+                     Opacity="0.82"
+                     TextTrimming="CharacterEllipsis"
+                     MaxLines="1" />
+        </StackPanel>
+      </Button>
+
+      <Border CornerRadius="8"
+              ClipToBounds="True"
+              MaxWidth="280"
+              MaxHeight="220"
+              Cursor="Hand"
+              PointerPressed="OnImagePreviewPointerPressed"
+              ToolTip.Tip="Click to view fullscreen"
+              IsVisible="{Binding HasAttachmentPreview}">
+        <Image x:Name="AttachmentPreviewImage"
+               Source="{Binding AttachmentPreviewBitmap}"
+               Stretch="Uniform" />
+      </Border>
+
+      <Border Padding="10,8"
+              CornerRadius="8"
+              Background="{DynamicResource SubtleCardFillBrush}"
+              BorderBrush="{DynamicResource BorderAttachmentBrush}"
+              BorderThickness="1"
+              IsVisible="{Binding ShowFileCard}">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+          <ui:SymbolIcon Grid.Column="0"
+                         Symbol="Document"
+                         FontSize="18"
+                         VerticalAlignment="Center" />
+          <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+            <TextBlock Text="{Binding AttachmentFileName}"
+                       FontSize="13"
+                       FontWeight="SemiBold"
+                       TextTrimming="CharacterEllipsis" />
+            <TextBlock Text="{Binding AttachmentSizeText}"
+                       Classes="muted"
+                       FontSize="11" />
+          </StackPanel>
+          <Button x:Name="DownloadAttachmentButton"
+                  Grid.Column="2"
+                  Click="OnDownloadAttachmentClick"
+                  IsEnabled="{Binding !IsDownloadingAttachment}"
+                  Classes="subtle-icon"
+                  ToolTip.Tip="Decrypt and save file">
+            <ui:SymbolIcon Symbol="Download" FontSize="14" />
+          </Button>
+        </Grid>
+      </Border>
+
+      <Border Padding="12,8"
+              CornerRadius="12"
+              Background="{DynamicResource SubtleCardFillBrush}"
+              HorizontalAlignment="Center"
+              IsVisible="{Binding IsSticker}">
+        <StackPanel Spacing="4" HorizontalAlignment="Center">
+          <TextBlock Text="{Binding StickerEmoji}"
+                     FontSize="52"
+                     HorizontalAlignment="Center" />
+          <TextBlock Text="{Binding StickerLabel}"
+                     FontSize="12"
+                     Classes="muted"
+                     HorizontalAlignment="Center" />
+        </StackPanel>
+      </Border>
+
+      <SelectableTextBlock Text="{Binding Text}"
+                           TextWrapping="Wrap"
+                           IsVisible="{Binding ShowTextBlock}"
+                           Opacity="{Binding TextOpacity}"
+                           FontStyle="{Binding TextFontStyle}" />
+
+      <ItemsControl ItemsSource="{Binding Reactions}"
+                    IsVisible="{Binding HasReactions}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <WrapPanel Orientation="Horizontal" ItemSpacing="6" LineSpacing="4" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:ReactionBadgeViewModel">
+            <Button Click="OnReactionBadgeClick"
+                    Padding="8,3"
+                    CornerRadius="12"
+                    Background="{Binding BadgeBackground}"
+                    BorderBrush="{Binding BadgeBorderBrush}"
+                    BorderThickness="1">
+              <TextBlock Text="{Binding DisplayText}" FontSize="12" />
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <StackPanel Spacing="8"
+                  MinWidth="240"
+                  IsVisible="{Binding IsEditing}">
+        <TextBox x:Name="EditTextBox"
+                 Text="{Binding EditDraft}"
+                 Classes="multiline-editor"
+                 Watermark="Edit message..." />
+        <StackPanel Orientation="Horizontal"
+                    Spacing="6"
+                    HorizontalAlignment="Right">
+          <Button Content="Cancel"
+                  Click="OnCancelEditClick"
+                  Classes="compact" />
+          <Button Content="Save"
+                  Click="OnSaveEditClick"
+                  Classes="accent compact" />
+        </StackPanel>
+      </StackPanel>
+    </StackPanel>
+  </Border>
+  </StackPanel>
+</UserControl>

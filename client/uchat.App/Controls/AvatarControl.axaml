@@ -1,0 +1,23 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="uchat.App.Controls.AvatarControl"
+             x:Name="Root">
+  <Border Width="{Binding AvatarSize, ElementName=Root}"
+          Height="{Binding AvatarSize, ElementName=Root}"
+          CornerRadius="999"
+          ClipToBounds="True"
+          Background="{Binding AvatarBackground, ElementName=Root}">
+    <Panel>
+      <TextBlock Text="{Binding Initials, ElementName=Root}"
+                 FontSize="{Binding InitialsFontSize, ElementName=Root}"
+                 FontWeight="SemiBold"
+                 Foreground="White"
+                 HorizontalAlignment="Center"
+                 VerticalAlignment="Center"
+                 IsVisible="{Binding !HasImage, ElementName=Root}" />
+      <Image Source="{Binding AvatarBitmap, ElementName=Root}"
+             Stretch="UniformToFill"
+             IsVisible="{Binding HasImage, ElementName=Root}" />
+    </Panel>
+  </Border>
+</UserControl>

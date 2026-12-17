@@ -1,0 +1,203 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:uchat.App.ViewModels"
+             xmlns:services="using:uchat.App.Services"
+             xmlns:ui="using:FluentAvalonia.UI.Controls"
+             x:Class="uchat.App.Controls.MessageComposerControl"
+             x:DataType="vm:MainViewModel"
+             DragDrop.AllowDrop="True">
+  <Border Padding="14,10"
+          BorderBrush="{DynamicResource BorderSubtleBrush}"
+          BorderThickness="0,1,0,0"
+          Background="{DynamicResource SurfaceMainBrush}">
+    <StackPanel Spacing="8">
+      <StackPanel Spacing="6" IsVisible="{Binding HasPendingAttachment}">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <TextBlock Grid.Column="0"
+                     Text="{Binding PendingAttachmentSummary}"
+                     Classes="muted"
+                     FontSize="11"
+                     VerticalAlignment="Center" />
+          <Button Grid.Column="1"
+                  Command="{Binding ClearPendingAttachmentCommand}"
+                  Classes="subtle-icon"
+                  ToolTip.Tip="Remove all attachments">
+            <ui:SymbolIcon Symbol="Dismiss" FontSize="12" />
+          </Button>
+        </Grid>
+
+        <ItemsControl ItemsSource="{Binding PendingAttachments}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel Orientation="Horizontal" ItemSpacing="6" LineSpacing="6" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:PendingAttachment">
+              <Border Padding="8,5"
+                      CornerRadius="8"
+                      Background="{DynamicResource SurfaceInputChipBrush}"
+                      BorderBrush="{DynamicResource BorderControlBrush}"
+                      BorderThickness="1">
+                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                  <ui:SymbolIcon Symbol="Attach" FontSize="13" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding FileName}"
+                             FontSize="12"
+                             MaxWidth="180"
+                             TextTrimming="CharacterEllipsis"
+                             VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding SizeText}"
+                             Classes="muted"
+                             FontSize="11"
+                             VerticalAlignment="Center" />
+                  <Button Click="OnRemovePendingAttachmentClick"
+                          Classes="subtle-icon"
+                          ToolTip.Tip="Remove file">
+                    <ui:SymbolIcon Symbol="Dismiss" FontSize="11" />
+                  </Button>
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+
+      <Border Padding="10,6"
+              CornerRadius="8"
+              Background="{DynamicResource SurfaceSidebarBrush}"
+              BorderBrush="{DynamicResource AccentReplyBrush}"
+              BorderThickness="3,0,0,0"
+              IsVisible="{Binding HasReplyingToMessage}">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <StackPanel Grid.Column="0" Spacing="1">
+            <TextBlock Text="{Binding ReplyingToMessage.SenderName, StringFormat='Reply to {0}'}"
+                       FontSize="11"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource AccentReplyBrush}"
+                       TextTrimming="CharacterEllipsis" />
+            <TextBlock Text="{Binding ReplyingToMessage.PreviewSummaryText}"
+                       FontSize="12"
+                       Classes="muted"
+                       TextTrimming="CharacterEllipsis"
+                       MaxLines="1" />
+          </StackPanel>
+          <Button Grid.Column="1"
+                  Command="{Binding CancelReplyMessageCommand}"
+                  Classes="subtle-icon"
+                  ToolTip.Tip="Cancel reply">
+            <ui:SymbolIcon Symbol="Dismiss" FontSize="12" />
+          </Button>
+        </Grid>
+      </Border>
+
+      <StackPanel Spacing="4" IsVisible="{Binding ShowSendingIndicator}">
+        <TextBlock Text="Encrypting &amp; sending..."
+                   Classes="muted"
+                   FontSize="11" />
+        <ProgressBar IsIndeterminate="True" Height="3" />
+      </StackPanel>
+
+      <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="8">
+        <Button x:Name="AttachButton"
+                Grid.Column="0"
+                Click="OnAttachFileClick"
+                IsEnabled="{Binding CanSendMessage}"
+                Classes="icon"
+                Width="38"
+                Height="38"
+                VerticalAlignment="Bottom"
+                ToolTip.Tip="Attach encrypted files">
+          <ui:SymbolIcon Symbol="Attach" FontSize="15" />
+        </Button>
+
+        <Button x:Name="EmojiStickerButton"
+                Grid.Column="1"
+                IsEnabled="{Binding CanSendMessage}"
+                Classes="icon"
+                Width="38"
+                Height="38"
+                VerticalAlignment="Bottom"
+                ToolTip.Tip="Emojis &amp; Stickers">
+          <TextBlock Text="☺" FontSize="16" VerticalAlignment="Center" HorizontalAlignment="Center" />
+          <Button.Flyout>
+            <Flyout Placement="TopEdgeAlignedLeft">
+              <StackPanel Width="320" Spacing="10">
+                <TextBlock Text="Emojis" Classes="field-label" />
+                <ItemsControl ItemsSource="{x:Static services:StickerCatalog.Emojis}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel Orientation="Horizontal" ItemSpacing="4" LineSpacing="4" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                      <Button Content="{Binding}"
+                              Click="OnEmojiClick"
+                              Width="34"
+                              Height="34"
+                              Padding="0"
+                              CornerRadius="6"
+                              FontSize="16"
+                              Background="Transparent" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Separator />
+
+                <TextBlock Text="Stickers" Classes="field-label" />
+                <ScrollViewer MaxHeight="200" HorizontalScrollBarVisibility="Disabled">
+                  <ItemsControl ItemsSource="{x:Static services:StickerCatalog.Stickers}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <WrapPanel Orientation="Horizontal" ItemSpacing="6" LineSpacing="6" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="services:StickerItem">
+                        <Button Click="OnStickerClick"
+                                Width="96"
+                                Height="72"
+                                Padding="6,8"
+                                CornerRadius="8"
+                                Background="{DynamicResource SubtleBadgeFillBrush}">
+                          <StackPanel Spacing="4" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Emoji}"
+                                       FontSize="26"
+                                       HorizontalAlignment="Center" />
+                            <TextBlock Text="{Binding Label}"
+                                       FontSize="11"
+                                       Classes="muted"
+                                       TextTrimming="CharacterEllipsis"
+                                       HorizontalAlignment="Center" />
+                          </StackPanel>
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+              </StackPanel>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
+
+        <TextBox x:Name="DraftTextBox"
+                 Grid.Column="2"
+                 Text="{Binding MessageDraft}"
+                 Classes="multiline-input"
+                 Watermark="Write a message..." />
+        <Button x:Name="SendButton"
+                Grid.Column="3"
+                Command="{Binding SendMessageCommand}"
+                IsEnabled="{Binding CanSendMessage}"
+                Classes="accent icon"
+                Width="38"
+                Height="38"
+                VerticalAlignment="Bottom"
+                ToolTip.Tip="Send">
+          <ui:SymbolIcon Symbol="Send" FontSize="15" />
+        </Button>
+      </Grid>
+    </StackPanel>
+  </Border>
+</UserControl>

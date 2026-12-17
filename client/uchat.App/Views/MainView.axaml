@@ -1,25 +1,13 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:uchat.App.ViewModels"
+             xmlns:views="using:uchat.App.Views"
              x:Class="uchat.App.Views.MainView"
              x:DataType="vm:MainViewModel">
-  <Grid Background="{StaticResource AppBackgroundBrush}">
-    <Border Background="{StaticResource SurfaceBrush}"
-            CornerRadius="12"
-            Padding="24"
-            HorizontalAlignment="Center"
-            VerticalAlignment="Center">
-      <StackPanel Spacing="8" HorizontalAlignment="Center">
-        <TextBlock Text="uchat"
-                   FontSize="24"
-                   FontWeight="SemiBold"
-                   Foreground="{StaticResource TextPrimaryBrush}"
-                   HorizontalAlignment="Center" />
-        <TextBlock Text="{Binding ServerUrl}"
-                   FontSize="14"
-                   Foreground="{StaticResource TextSecondaryBrush}"
-                   HorizontalAlignment="Center" />
-      </StackPanel>
-    </Border>
-  </Grid>
+  <Border x:Name="SafeAreaHost" Background="{DynamicResource SurfaceMainBrush}">
+    <Panel>
+      <views:AuthView IsVisible="{Binding !IsAuthenticated}" />
+      <views:ChatWorkspaceView IsVisible="{Binding IsAuthenticated}" />
+    </Panel>
+  </Border>
 </UserControl>
