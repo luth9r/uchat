@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using uchat.App.Services;
 using uchat.App.ViewModels;
 
@@ -6,28 +7,40 @@ namespace uchat.App.DependencyInjection;
 
 public static class AppServiceCollectionExtensions
 {
-    public static ServiceProvider BuildUchatServiceProvider(AppStartupOptions? options = null)
-    {
-        var services = new ServiceCollection();
-        services.AddUchatApp(options ?? new AppStartupOptions());
-        return services.BuildServiceProvider();
-    }
-
-    public static IServiceCollection AddUchatApp(this IServiceCollection services, AppStartupOptions options)
+    public static IServiceCollection AddUchatApp(
+        this IServiceCollection services,
+        AppStartupOptions? options = null)
     {
         ArgumentNullException.ThrowIfNull(services);
-        ArgumentNullException.ThrowIfNull(options);
 
-        var config = ClientConfig.Load();
-        if (!string.IsNullOrWhiteSpace(options.InitialServerBaseUrl))
-        {
-            config = config with { DefaultServerUrl = options.InitialServerBaseUrl.Trim() };
-        }
-
-        services.AddSingleton(options);
-        services.AddSingleton(config);
-        services.AddSingleton<MainViewModel>();
+        services.TryAddSingleton(options ?? new AppStartupOptions());
+        services.TryAddSingleton(_ => ClientConfig.Load());
+        services.TryAddSingleton<LocalAccountStore>();
+        services.TryAddSingleton<IUchatApiClientFactory, DefaultUchatApiClientFactory>();
+        services.TryAddSingleton<ISseEventClientFactory, DefaultSseEventClientFactory>();
+        services.TryAddTransient<AttachmentPreviewLoader>();
+        services.TryAddSingleton(sp => new MainViewModel(
+            sp.GetRequiredService<LocalAccountStore>(),
+            sp.GetRequiredService<ClientConfig>(),
+            sp.GetRequiredService<AppStartupOptions>(),
+            sp.GetRequiredService<IUchatApiClientFactory>(),
+            sp.GetRequiredService<ISseEventClientFactory>()));
 
         return services;
+    }
+
+    public static ServiceProvider BuildUchatServiceProvider(
+        AppStartupOptions? options = null,
+        Action<IServiceCollection>? configureOverrides = null)
+    {
+        var services = new ServiceCollection();
+        services.AddUchatApp(options);
+        configureOverrides?.Invoke(services);
+
+        return services.BuildServiceProvider(new ServiceProviderOptions
+        {
+            ValidateScopes = true,
+            ValidateOnBuild = true
+        });
     }
 }

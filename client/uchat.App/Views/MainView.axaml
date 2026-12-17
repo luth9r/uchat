@@ -10,12 +10,12 @@
             HorizontalAlignment="Center"
             VerticalAlignment="Center">
       <StackPanel Spacing="8" HorizontalAlignment="Center">
-        <TextBlock Text="{Binding Title}"
+        <TextBlock Text="uchat"
                    FontSize="24"
                    FontWeight="SemiBold"
                    Foreground="{StaticResource TextPrimaryBrush}"
                    HorizontalAlignment="Center" />
-        <TextBlock Text="{Binding ServerBaseUrl}"
+        <TextBlock Text="{Binding ServerUrl}"
                    FontSize="14"
                    Foreground="{StaticResource TextSecondaryBrush}"
                    HorizontalAlignment="Center" />
