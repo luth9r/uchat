@@ -1,0 +1,27 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:FluentAvalonia.UI.Controls"
+             x:Class="uchat.App.Controls.FormField"
+             x:Name="Root">
+  <StackPanel Spacing="6">
+    <TextBlock Text="{Binding Label, ElementName=Root}"
+               Classes="field-label" />
+    <TextBox Text="{Binding Text, ElementName=Root, Mode=TwoWay}"
+             Watermark="{Binding Watermark, ElementName=Root}"
+             PasswordChar="{Binding EffectivePasswordChar, ElementName=Root}"
+             Classes="input">
+      <TextBox.InnerRightContent>
+        <ToggleButton IsVisible="{Binding IsPassword, ElementName=Root}"
+                      IsChecked="{Binding IsPasswordRevealed, ElementName=Root, Mode=TwoWay}"
+                      Background="Transparent"
+                      BorderThickness="0"
+                      Padding="8,0"
+                      VerticalAlignment="Stretch"
+                      Focusable="False"
+                      ToolTip.Tip="Show or hide password">
+          <ui:SymbolIcon Symbol="View" FontSize="16" Opacity="0.75" />
+        </ToggleButton>
+      </TextBox.InnerRightContent>
+    </TextBox>
+  </StackPanel>
+</UserControl>

@@ -1,0 +1,103 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:uchat.App.ViewModels"
+             xmlns:controls="using:uchat.App.Controls"
+             xmlns:ui="using:FluentAvalonia.UI.Controls"
+             x:Class="uchat.App.Views.AuthView"
+             x:DataType="vm:MainViewModel">
+  <Panel>
+    <Button Command="{Binding ToggleThemeCommand}"
+            Classes="icon"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Top"
+            Margin="14"
+            ZIndex="2"
+            ToolTip.Tip="{Binding ThemeToggleLabel}">
+      <TextBlock Text="{Binding ThemeToggleIcon}"
+                 FontSize="15"
+                 HorizontalAlignment="Center"
+                 VerticalAlignment="Center" />
+    </Button>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                  VerticalScrollBarVisibility="Auto"
+                  HorizontalContentAlignment="Stretch">
+    <Grid VerticalAlignment="Center"
+          HorizontalAlignment="Stretch"
+          Margin="12">
+      <Border MaxWidth="380"
+              MinWidth="0"
+              Padding="18"
+              HorizontalAlignment="Stretch"
+              Classes="card">
+      <StackPanel Spacing="14">
+        <StackPanel Spacing="4">
+          <TextBlock Text="uchat" Classes="h1" HorizontalAlignment="Center" />
+          <TextBlock Text="Zero-Knowledge E2E Messenger" Classes="muted" HorizontalAlignment="Center" />
+        </StackPanel>
+
+        <controls:FormField Label="Server URL"
+                            Text="{Binding ServerUrl}"
+                            Watermark="http://127.0.0.1:5000"
+                            IsVisible="{Binding CanEditServerUrl}" />
+
+        <controls:FormField Label="Invite Code or URI"
+                            Text="{Binding InviteCodeInput}"
+                            Watermark="Paste invite code or uchat://..."
+                            IsVisible="{Binding IsRegisterMode}" />
+
+        <StackPanel Spacing="6" IsVisible="{Binding !IsRegisterMode}">
+          <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasSavedUserId}">
+            <TextBlock Text="Saved Account" Classes="field-label" VerticalAlignment="Center" />
+            <Button Grid.Column="1"
+                    Content="Switch ID"
+                    Command="{Binding ToggleUserIdInputCommand}"
+                    Classes="compact" />
+          </Grid>
+
+          <controls:FormField Label="Account ID (UUID)"
+                              Text="{Binding UserIdInput}"
+                              Watermark="019..."
+                              IsVisible="{Binding ShowUserIdInput}" />
+        </StackPanel>
+
+        <controls:FormField Label="Master Password"
+                            Text="{Binding MasterPasswordInput}"
+                            IsPassword="True"
+                            Watermark="Enter password" />
+
+        <controls:FormField Label="Confirm Master Password"
+                            Text="{Binding ConfirmMasterPasswordInput}"
+                            IsPassword="True"
+                            Watermark="Repeat password"
+                            IsVisible="{Binding IsRegisterMode}" />
+
+        <ui:InfoBar Severity="Error"
+                    IsOpen="{Binding AuthError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                    IsClosable="False"
+                    Message="{Binding AuthError}" />
+
+        <Button Command="{Binding SubmitAuthCommand}"
+                IsEnabled="{Binding !IsBusy}"
+                HorizontalAlignment="Stretch"
+                Classes="accent primary">
+          <Panel>
+            <TextBlock Text="Sign In" IsVisible="{Binding !IsRegisterMode}" />
+            <TextBlock Text="Create Account" IsVisible="{Binding IsRegisterMode}" />
+          </Panel>
+        </Button>
+
+        <Button Command="{Binding ToggleAuthModeCommand}"
+                HorizontalAlignment="Center"
+                Classes="link">
+          <Panel>
+            <TextBlock Text="Have an invite? Register" IsVisible="{Binding !IsRegisterMode}" />
+            <TextBlock Text="Already registered? Sign In" IsVisible="{Binding IsRegisterMode}" />
+          </Panel>
+        </Button>
+      </StackPanel>
+      </Border>
+    </Grid>
+    </ScrollViewer>
+  </Panel>
+</UserControl>
