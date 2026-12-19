@@ -4,23 +4,25 @@
              x:Class="uchat.App.Controls.CopyableReadOnlyField"
              x:Name="Root">
   <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-    <Border Grid.Column="0" Classes="readonly-box" Padding="10,0,4,0">
-      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
-        <TextBlock Grid.Column="0"
-                   Text="{Binding DisplayText, ElementName=Root}"
-                   FontSize="{Binding TextFontSize, ElementName=Root}"
-                   Opacity="0.85"
-                   VerticalAlignment="Center"
-                   TextTrimming="CharacterEllipsis" />
-        <Button Grid.Column="1"
-                IsVisible="{Binding ShowVisibilityToggle, ElementName=Root}"
-                Command="{Binding ToggleVisibilityCommand, ElementName=Root}"
-                Classes="subtle-icon"
-                ToolTip.Tip="{Binding ToggleVisibilityToolTip, ElementName=Root}">
-          <ui:SymbolIcon Symbol="View" FontSize="14" />
-        </Button>
-      </Grid>
-    </Border>
+    <TextBox Grid.Column="0"
+             Text="{Binding DisplayText, ElementName=Root}"
+             IsReadOnly="True"
+             PasswordChar="{Binding EffectivePasswordChar, ElementName=Root}"
+             FontSize="{Binding TextFontSize, ElementName=Root}"
+             Classes="input">
+      <TextBox.InnerRightContent>
+        <ToggleButton IsVisible="{Binding IsSecret, ElementName=Root}"
+                      IsChecked="{Binding IsRevealed, ElementName=Root, Mode=TwoWay}"
+                      Background="Transparent"
+                      BorderThickness="0"
+                      Padding="8,0"
+                      VerticalAlignment="Stretch"
+                      Focusable="False"
+                      ToolTip.Tip="{Binding ToggleVisibilityToolTip, ElementName=Root}">
+          <ui:SymbolIcon Symbol="View" FontSize="16" Opacity="0.75" />
+        </ToggleButton>
+      </TextBox.InnerRightContent>
+    </TextBox>
     <Button Grid.Column="1"
             Content="Copy"
             Click="OnCopyClick"

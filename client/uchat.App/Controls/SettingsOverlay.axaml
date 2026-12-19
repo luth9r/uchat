@@ -17,11 +17,10 @@
       <!-- Account -->
       <StackPanel Spacing="6">
         <TextBlock Text="Account" Classes="field-label" />
-        <controls:CopyableReadOnlyField DisplayText="{Binding DisplayedAccountIdText}"
-                                        CopyText="{Binding CurrentUserIdText}"
-                                        TextFontSize="11"
-                                        ShowVisibilityToggle="True"
-                                        ToggleVisibilityCommand="{Binding ToggleAccountIdVisibilityCommand}"
+        <controls:CopyableReadOnlyField DisplayText="{Binding CurrentUserIdText}"
+                                        TextFontSize="12"
+                                        IsSecret="True"
+                                        IsRevealed="{Binding IsAccountIdVisible, Mode=TwoWay}"
                                         ToggleVisibilityToolTip="{Binding AccountIdEyeToolTip}" />
       </StackPanel>
 
