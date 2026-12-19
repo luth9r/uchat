@@ -33,7 +33,7 @@ public sealed class SseEventClient : IAsyncDisposable
     {
         _http = httpClient;
         _ownsHttpClient = ownsHttpClient;
-        _initialRetryDelay = initialRetryDelay ?? TimeSpan.FromSeconds(1);
+        _initialRetryDelay = initialRetryDelay ?? TimeSpan.FromMilliseconds(500);
         _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", sessionToken);
     }
 
@@ -148,6 +148,11 @@ public sealed class SseEventClient : IAsyncDisposable
                         currentData = line["data:".Length..].Trim();
                     }
                 }
+
+                if (!ct.IsCancellationRequested)
+                {
+                    ConnectionStateChanged?.Invoke(SseConnectionState.Reconnecting);
+                }
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested)
             {
@@ -161,7 +166,7 @@ public sealed class SseEventClient : IAsyncDisposable
 
             try
             {
-                var delayMs = Math.Min(_initialRetryDelay.TotalMilliseconds * Math.Pow(2, attempt), 10_000);
+                var delayMs = Math.Min(_initialRetryDelay.TotalMilliseconds * Math.Pow(2, attempt), 2_000);
                 attempt++;
                 await Task.Delay(TimeSpan.FromMilliseconds(delayMs), ct);
             }
