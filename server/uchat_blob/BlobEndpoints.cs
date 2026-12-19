@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
+using uchat.Contracts;
 
 namespace uchat_blob;
 
@@ -38,7 +39,8 @@ public static class BlobEndpoints
             await using var tempBuffer = new MemoryStream();
             var buffer = new byte[81920];
             long totalRead = 0;
-        while (true)
+
+            while (true)
             {
                 var read = await request.Body.ReadAsync(buffer, ct);
                 if (read == 0)
@@ -71,10 +73,11 @@ public static class BlobEndpoints
             return Results.NoContent();
         })
         .AllowAnonymous()
-        .WithMetadata(new RequestSizeLimitAttribute(51L * 1024 * 1024))
+        .WithMetadata(new RequestSizeLimitAttribute(ProtocolLimits.BlobUploadRequestMaxBytes))
         .WithName("BlobUpload")
         .WithTags("Blob")
         .WithSummary("Direct pre-signed binary upload to uchat_blob");
+
         app.MapGet("/blob/download/{blobId:guid}", async (
             Guid blobId,
             [FromQuery] long exp,
@@ -107,5 +110,3 @@ public static class BlobEndpoints
         return app;
     }
 }
-
-
