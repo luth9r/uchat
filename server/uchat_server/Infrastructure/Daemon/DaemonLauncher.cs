@@ -42,7 +42,7 @@ public static class DaemonLauncher
             CreateNoWindow = true,
             RedirectStandardInput = false,
             RedirectStandardOutput = false,
-            RedirectStandardError = false
+            RedirectStandardError = false,
         };
 
         startInfo.ArgumentList.Add(port.ToString(CultureInfo.InvariantCulture));

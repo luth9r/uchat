@@ -131,8 +131,13 @@ public sealed class Message : Entity
         return Result.Success();
     }
 
-    public void RecordReactionUpdated() =>
-        RaiseDomainEvent(new MessageReactionUpdatedDomainEvent(Id, ChatId));
+    public void RecordReactionUpdated()
+    {
+        if (!IsDeleted)
+        {
+            RaiseDomainEvent(new MessageReactionUpdatedDomainEvent(Id, ChatId));
+        }
+    }
 
     private bool IsSentBy(Guid userId) => SenderId == userId;
 

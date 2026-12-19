@@ -5,7 +5,7 @@ using uchat_server.Infrastructure.Security;
 
 namespace uchat_server.Infrastructure.Http;
 
-public sealed class BearerSecuritySchemeTransformer(IAuthenticationSchemeProvider authenticationSchemeProvider)
+internal sealed class BearerSecuritySchemeTransformer(IAuthenticationSchemeProvider authenticationSchemeProvider)
     : IOpenApiDocumentTransformer
 {
     public async Task TransformAsync(
@@ -24,7 +24,7 @@ public sealed class BearerSecuritySchemeTransformer(IAuthenticationSchemeProvide
             Type = SecuritySchemeType.Http,
             Scheme = "bearer",
             In = ParameterLocation.Header,
-            Description = "Bearer session token"
+            Description = "Bearer session token",
         };
 
         document.Components ??= new OpenApiComponents();
@@ -37,9 +37,9 @@ public sealed class BearerSecuritySchemeTransformer(IAuthenticationSchemeProvide
                 Reference = new OpenApiReference
                 {
                     Id = SessionTokenAuthenticationHandler.SchemeName,
-                    Type = ReferenceType.SecurityScheme
-                }
-            }] = Array.Empty<string>()
+                    Type = ReferenceType.SecurityScheme,
+                },
+            }] = Array.Empty<string>(),
         };
 
         foreach (var operation in document.Paths.Values.SelectMany(p => p.Operations.Values))

@@ -31,13 +31,13 @@ public static class ChatErrors
 
 public sealed class Chat : Entity
 {
-    private readonly List<ChatMember> members = [];
+    private readonly List<ChatMember> _members = [];
 
     private Chat()
     {
     }
 
-    public IReadOnlyCollection<ChatMember> Members => members.AsReadOnly();
+    public IReadOnlyCollection<ChatMember> Members => _members.AsReadOnly();
     public Guid? KeyExchangeInitiatorUserId { get; private set; }
     public string? KeyExchangePayload { get; private set; }
 
@@ -59,7 +59,7 @@ public sealed class Chat : Entity
         return chat;
     }
 
-    public bool HasMember(Guid userId) => members.Any(member => member.UserId == userId);
+    public bool HasMember(Guid userId) => _members.Any(member => member.UserId == userId);
 
     public Result SetKeyExchange(Guid actorUserId, string keyExchangePayload)
     {
@@ -86,7 +86,7 @@ public sealed class Chat : Entity
     }
 
     private void AddMember(Guid userId) =>
-        members.Add(new ChatMember(Id, userId));
+        _members.Add(new ChatMember(Id, userId));
 }
 
 public sealed class ChatMember

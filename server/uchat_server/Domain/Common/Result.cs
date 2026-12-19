@@ -4,18 +4,17 @@ public class Result
 {
     protected Result(bool isSuccess, Error error)
     {
-        if (isSuccess && error != Error.None)
+        switch (isSuccess)
         {
-            throw new ArgumentException("Success result cannot have an error.", nameof(error));
+            case true when error != Error.None:
+                throw new ArgumentException("Success result cannot have an error.", nameof(error));
+            case false when error == Error.None:
+                throw new ArgumentException("Failure result must have an error.", nameof(error));
+            default:
+                IsSuccess = isSuccess;
+                Error = error;
+                break;
         }
-
-        if (!isSuccess && error == Error.None)
-        {
-            throw new ArgumentException("Failure result must have an error.", nameof(error));
-        }
-
-        IsSuccess = isSuccess;
-        Error = error;
     }
 
     public bool IsSuccess { get; }
