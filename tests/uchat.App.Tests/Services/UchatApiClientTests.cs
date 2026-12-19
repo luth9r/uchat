@@ -472,7 +472,7 @@ public sealed class UchatApiClientTests
             new HttpResponseMessage(HttpStatusCode.ServiceUnavailable)
             {
                 ReasonPhrase = "Maintenance Window",
-                Content = new StringContent(string.Empty)
+                Content = new StringContent(string.Empty),
             }));
         using var http = new HttpClient(handler) { BaseAddress = new Uri("http://127.0.0.1:5000/") };
         using var client = new UchatApiClient(http, ownsHttpClient: false);

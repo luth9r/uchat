@@ -14,7 +14,7 @@ public sealed class MemoryCacheSessionStore(IMemoryCache cache) : ISessionStore
         var newToken = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
         var options = new MemoryCacheEntryOptions
         {
-            SlidingExpiration = SessionSlidingTtl
+            SlidingExpiration = SessionSlidingTtl,
         };
 
         lock (_gate)

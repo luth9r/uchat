@@ -145,7 +145,7 @@ internal static class TestHttp
             Content = new StringContent(
                 JsonSerializer.Serialize(payload, JsonOptions),
                 Encoding.UTF8,
-                "application/json")
+                "application/json"),
         };
 
     public static HttpResponseMessage Problem(
@@ -154,7 +154,7 @@ internal static class TestHttp
         string mediaType = "application/problem+json") =>
         new(status)
         {
-            Content = new StringContent(rawBody, Encoding.UTF8, mediaType)
+            Content = new StringContent(rawBody, Encoding.UTF8, mediaType),
         };
 
     public static HttpResponseMessage Empty(HttpStatusCode status) => new(status);

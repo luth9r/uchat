@@ -97,7 +97,7 @@ public sealed class FrontendArchitectureTests
         {
             CreateMessage("Hello world", isDeleted: false),
             CreateMessage("Deleted hello", isDeleted: true),
-            CreateMessage("See attached", isDeleted: false, attachmentName: "DesignSpec.PDF")
+            CreateMessage("See attached", isDeleted: false, attachmentName: "DesignSpec.PDF"),
         };
 
         var textMatches = MessageFilterService.FilterBySearchQuery(messages, "hello").ToList();
@@ -303,7 +303,7 @@ public sealed class FrontendArchitectureTests
         await using var harness = await MainViewModelTestHarness.CreateAuthenticatedAsync(
             extraChats:
             [
-                new uchat.Contracts.ChatDto(secondChatId, secondPeerId, secondPub, DateTime.UtcNow.AddHours(-2), secondPeerId, null)
+                new uchat.Contracts.ChatDto(secondChatId, secondPeerId, secondPub, DateTime.UtcNow.AddHours(-2), secondPeerId, null),
             ]);
 
         var vm = harness.ViewModel;
@@ -366,7 +366,7 @@ public sealed class FrontendArchitectureTests
         await using var harness = await MainViewModelTestHarness.CreateAuthenticatedAsync(
             extraChats:
             [
-                new uchat.Contracts.ChatDto(secondChatId, secondPeerId, secondPub, DateTime.UtcNow.AddMinutes(-10), secondPeerId, null)
+                new uchat.Contracts.ChatDto(secondChatId, secondPeerId, secondPub, DateTime.UtcNow.AddMinutes(-10), secondPeerId, null),
             ]);
 
         var vm = harness.ViewModel;

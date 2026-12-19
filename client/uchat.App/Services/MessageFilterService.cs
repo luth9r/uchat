@@ -10,7 +10,7 @@ public enum ContactMediaFilter
     Videos = 3,
     Audio = 4,
     OtherFiles = 5,
-    Stickers = 6
+    Stickers = 6,
 }
 
 internal static class MessageFilterService
@@ -54,6 +54,6 @@ internal static class MessageFilterService
             ContactMediaFilter.Audio => msg.IsAudioAttachment,
             ContactMediaFilter.OtherFiles => msg.IsOtherFileAttachment,
             ContactMediaFilter.Stickers => msg.IsSticker,
-            _ => true
+            _ => true,
         };
 }

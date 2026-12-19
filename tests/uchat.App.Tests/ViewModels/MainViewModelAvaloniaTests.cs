@@ -26,7 +26,7 @@ public sealed class MainViewModelAvaloniaTests
         0x54, 0x78, 0x9C, 0x63, 0x00, 0x01, 0x00, 0x00,
         0x05, 0x00, 0x01, 0x0D, 0x0A, 0x2D, 0xB4, 0x00,
         0x00, 0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE,
-        0x42, 0x60, 0x82
+        0x42, 0x60, 0x82,
     ];
 
     [AvaloniaFact]
@@ -46,8 +46,8 @@ public sealed class MainViewModelAvaloniaTests
                 IssuerUserId = harness.UserId,
                 ConsumerUserId = newPeerId,
                 IssuerPublicKey = harness.OwnPublicKey,
-                ConsumerPublicKey = harness.PeerPublicKey
-            }
+                ConsumerPublicKey = harness.PeerPublicKey,
+            },
         });
 
         sseStream.PushEvent("chat.created", payload);
@@ -228,6 +228,6 @@ public sealed class MainViewModelAvaloniaTests
         new((_, _) => Task.FromResult(
             new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StreamContent(sseStream)
+                Content = new StreamContent(sseStream),
             }));
 }

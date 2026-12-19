@@ -6,7 +6,7 @@ public static class StickerCatalog
 {
     public static IReadOnlyList<string> QuickReactions { get; } =
     [
-        "❤️", "👍", "🔥", "😂", "😮", "😢", "👏", "🎉"
+        "❤️", "👍", "🔥", "😂", "😮", "😢", "👏", "🎉",
     ];
 
     public static IReadOnlyList<string> Emojis { get; } =
@@ -16,7 +16,7 @@ public static class StickerCatalog
         "👏", "🙌", "🤝", "💯", "✨", "👀",
         "🙏", "💪", "😭", "😱", "🤯", "😴",
         "☕", "🍕", "🎶", "💻", "⚡", "🌟",
-        "🫶", "🫡", "💎", "🏆", "🎈", "🐱"
+        "🫶", "🫡", "💎", "🏆", "🎈", "🐱",
     ];
 
     public static IReadOnlyList<StickerItem> Stickers { get; } =
@@ -32,6 +32,6 @@ public static class StickerCatalog
         new("sleepy_zzz", "😴", "Good night"),
         new("music_vibe", "🎧", "Vibing"),
         new("coder_mode", "💻", "Coding..."),
-        new("clap_gg", "🏆", "GG!")
+        new("clap_gg", "🏆", "GG!"),
     ];
 }

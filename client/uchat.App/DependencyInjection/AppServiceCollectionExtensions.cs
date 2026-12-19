@@ -7,7 +7,7 @@ namespace uchat.App.DependencyInjection;
 
 public static class AppServiceCollectionExtensions
 {
-    public static IServiceCollection AddUchatApp(
+    private static IServiceCollection AddUchatApp(
         this IServiceCollection services,
         AppStartupOptions? options = null)
     {
@@ -40,7 +40,7 @@ public static class AppServiceCollectionExtensions
         return services.BuildServiceProvider(new ServiceProviderOptions
         {
             ValidateScopes = true,
-            ValidateOnBuild = true
+            ValidateOnBuild = true,
         });
     }
 }

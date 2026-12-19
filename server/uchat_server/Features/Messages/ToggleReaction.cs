@@ -22,7 +22,7 @@ public static class ToggleReaction
             RuleFor(x => x.ActorUserId).NotEmpty();
             RuleFor(x => x.Emoji)
                 .NotEmpty()
-                .MaximumLength(16);
+                .MaximumLength(DomainConstraints.ReactionEmojiMaxLength);
         }
     }
 
@@ -95,16 +95,23 @@ public static class ToggleReactionHandler
                 .Distinct()
                 .ToListAsync(cancellationToken);
 
-            if (!distinctEmojis.Contains(emoji, StringComparer.Ordinal) && distinctEmojis.Count >= 3)
+            if (!distinctEmojis.Contains(emoji, StringComparer.Ordinal) &&
+                distinctEmojis.Count >= DomainConstraints.MaxDistinctReactionsPerMessage)
             {
-                return Error.Validation("Message.MaxReactions", "A message can have at most 3 reactions.");
+                return Error.Validation("Message.MaxReactions", $"A message can have at most {DomainConstraints.MaxDistinctReactionsPerMessage} reactions.");
             }
 
-            db.MessageReactions.Add(new MessageReaction(
+            var reactionResult = MessageReaction.Create(
                 message.Id,
                 command.ActorUserId,
                 emoji,
-                timeProvider.GetUtcNow().UtcDateTime));
+                timeProvider.GetUtcNow().UtcDateTime);
+            if (reactionResult.IsFailure)
+            {
+                return reactionResult.Error;
+            }
+
+            db.MessageReactions.Add(reactionResult.Value);
         }
 
         message.RecordReactionUpdated();

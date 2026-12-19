@@ -15,7 +15,7 @@ public sealed class AttachmentTests : SqliteTestBase
     private HmacBlobUrlSigner CreateSigner() => new(
         new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
         {
-            ["Blob:SigningKey"] = "unit-test-signing-key-with-sufficient-entropy"
+            ["Blob:SigningKey"] = "unit-test-signing-key-with-sufficient-entropy",
         }).Build(),
         TimeProvider);
 

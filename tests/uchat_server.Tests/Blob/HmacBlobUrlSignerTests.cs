@@ -18,7 +18,7 @@ public sealed class HmacBlobUrlSignerTests
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["Blob:SigningKey"] = "test-signing-key-with-sufficient-entropy-for-hmac",
-                ["Blob:PublicBaseUrl"] = publicBaseUrl
+                ["Blob:PublicBaseUrl"] = publicBaseUrl,
             })
             .Build();
 

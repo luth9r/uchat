@@ -5,7 +5,7 @@ public enum SseConnectionState
     Disconnected,
     Connecting,
     Connected,
-    Reconnecting
+    Reconnecting,
 }
 
 public sealed record ApiResult(bool IsSuccess, string? ErrorMessage)

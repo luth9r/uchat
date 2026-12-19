@@ -177,7 +177,7 @@ internal sealed class MainViewModelTestHarness : IAsyncDisposable
                 var handler = router.BuildHandler();
                 var http = new HttpClient(handler)
                 {
-                    BaseAddress = new Uri(url.TrimEnd('/') + "/")
+                    BaseAddress = new Uri(url.TrimEnd('/') + "/"),
                 };
                 disposables.Add(http);
                 disposables.Add(handler);
@@ -189,7 +189,7 @@ internal sealed class MainViewModelTestHarness : IAsyncDisposable
                 var http = new HttpClient(handler)
                 {
                     BaseAddress = new Uri(url.TrimEnd('/') + "/"),
-                    Timeout = Timeout.InfiniteTimeSpan
+                    Timeout = Timeout.InfiniteTimeSpan,
                 };
                 disposables.Add(http);
                 disposables.Add(handler);

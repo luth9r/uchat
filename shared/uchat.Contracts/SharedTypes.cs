@@ -3,7 +3,7 @@ namespace uchat.Contracts;
 public enum InviteType
 {
     Registration = 0,
-    DirectChat = 1
+    DirectChat = 1,
 }
 
 public static class ChatEventTypes

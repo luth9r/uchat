@@ -5,7 +5,7 @@ using uchat_server.Domain.Common;
 
 namespace uchat_server.Infrastructure.Persistence.Configurations;
 
-public sealed class ChatConfiguration : IEntityTypeConfiguration<Chat>
+internal sealed class ChatConfiguration : IEntityTypeConfiguration<Chat>
 {
     public void Configure(EntityTypeBuilder<Chat> builder)
     {

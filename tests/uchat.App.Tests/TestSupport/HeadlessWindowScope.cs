@@ -43,7 +43,7 @@ internal sealed class HeadlessWindowScope : IDisposable
         {
             DataContext = viewModel,
             Width = width,
-            Height = height
+            Height = height,
         };
 
         if (minWidth.HasValue)

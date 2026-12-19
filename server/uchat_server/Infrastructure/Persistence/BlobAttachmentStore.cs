@@ -3,7 +3,7 @@ using uchat_server.Domain.Attachments;
 
 namespace uchat_server.Infrastructure.Persistence;
 
-public sealed class BlobAttachmentStore(IBlobStore blobStore) : IAttachmentStore
+internal sealed class BlobAttachmentStore(IBlobStore blobStore) : IAttachmentStore
 {
     public Task SaveAsync(Guid attachmentId, Stream content, CancellationToken cancellationToken = default) =>
         blobStore.SaveAsync(attachmentId, content, cancellationToken);

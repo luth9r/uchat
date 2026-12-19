@@ -192,7 +192,7 @@ public sealed class MainViewModelTests
             ApiRoutes.Chats.List,
             _ => TestHttp.Json(HttpStatusCode.OK, new[]
             {
-                new ChatDto(harness.ChatId, harness.PeerId, harness.PeerPublicKey, sentAt, harness.PeerId, keyExchangePayload)
+                new ChatDto(harness.ChatId, harness.PeerId, harness.PeerPublicKey, sentAt, harness.PeerId, keyExchangePayload),
             }));
         harness.Router.Map(
             HttpMethod.Get,
@@ -475,7 +475,7 @@ public sealed class MainViewModelTests
                     new GetChatMessagesResponse(
                         [
                             new MessageDto(olderId1, h.PeerId, h.EncryptFromPeer("First"), baseTime, false, false),
-                            new MessageDto(olderId2, h.PeerId, h.EncryptFromPeer("Second"), baseTime.AddMinutes(5), false, false)
+                            new MessageDto(olderId2, h.PeerId, h.EncryptFromPeer("Second"), baseTime.AddMinutes(5), false, false),
                         ],
                         NextBeforeId: null,
                         HasMore: false)));
@@ -504,7 +504,7 @@ public sealed class MainViewModelTests
                     new[]
                     {
                         new ChatDto(h.ChatId, h.PeerId, h.PeerPublicKey, null),
-                        new ChatDto(chat2, peer2, h.PeerPublicKey, null)
+                        new ChatDto(chat2, peer2, h.PeerPublicKey, null),
                     })));
 
         harness.ViewModel.Chats[0].DisplayName = "Alice";
@@ -833,7 +833,7 @@ public sealed class MainViewModelTests
                 new GetChatMessagesResponse(
                     [
                         new MessageDto(msg1, harness.PeerId, harness.EncryptFromPeer("Edited while offline"), t1, IsEdited: true, IsDeleted: false),
-                        new MessageDto(msg2, harness.PeerId, harness.EncryptFromPeer("Missed while offline"), t2, IsEdited: false, IsDeleted: false)
+                        new MessageDto(msg2, harness.PeerId, harness.EncryptFromPeer("Missed while offline"), t2, IsEdited: false, IsDeleted: false),
                     ],
                     null,
                     false)));
@@ -862,7 +862,7 @@ public sealed class MainViewModelTests
         var editingMessage = new MessageItemViewModel(
             Guid.NewGuid(), harness.UserId, "You", "Hello", DateTime.UtcNow, true, false, false)
         {
-            IsEditing = true
+            IsEditing = true,
         };
         vm.SelectedChat!.Messages.Add(editingMessage);
 

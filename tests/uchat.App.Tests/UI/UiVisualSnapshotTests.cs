@@ -212,7 +212,7 @@ public sealed class UiVisualSnapshotTests
         var harness = await MainViewModelTestHarness.CreateAuthenticatedAsync(
             extraChats:
             [
-                new ChatDto(secondChatId, secondPeerId, secondPeerPub, DateTime.UtcNow.AddMinutes(-18), secondPeerId, null)
+                new ChatDto(secondChatId, secondPeerId, secondPeerPub, DateTime.UtcNow.AddMinutes(-18), secondPeerId, null),
             ]);
 
         var secondChat = harness.ViewModel.Chats.FirstOrDefault(c => c.ChatId == secondChatId);
@@ -242,7 +242,7 @@ public sealed class UiVisualSnapshotTests
         firstMsg.SetReactions(
         [
             new MessageReactionDto("❤️", 2, true),
-            new MessageReactionDto("🔥", 1, false)
+            new MessageReactionDto("🔥", 1, false),
         ]);
         chat.Messages.Add(firstMsg);
 
@@ -272,7 +272,7 @@ public sealed class UiVisualSnapshotTests
             attachmentFileName: "uchat-ui-spec.pdf",
             attachmentSizeBytes: 248_320)
         {
-            ShowUnreadSeparator = true
+            ShowUnreadSeparator = true,
         });
 
         harness.ViewModel.MessageDraft = "Looks clean! Ready to ship.";

@@ -25,7 +25,7 @@ public sealed class SseEventClientTests
         using var handler = new FakeHttpMessageHandler((_, _) => Task.FromResult(
             new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(sseBody, Encoding.UTF8, "text/event-stream")
+                Content = new StringContent(sseBody, Encoding.UTF8, "text/event-stream"),
             }));
         using var http = new HttpClient(handler) { BaseAddress = new Uri("http://127.0.0.1:5000/") };
         await using var client = new SseEventClient(http, "token-123", ownsHttpClient: false);
@@ -37,13 +37,13 @@ public sealed class SseEventClientTests
         probe.Events.ShouldBe(
         [
             ("message.sent", MessageSentPayload),
-            ("session.revoked", "{\"reason\":\"expired\"}")
+            ("session.revoked", "{\"reason\":\"expired\"}"),
         ], "Keepalive lines should be ignored while named SSE events are emitted in order.");
         probe.States.ShouldBe(
         [
             SseConnectionState.Connecting,
             SseConnectionState.Connected,
-            SseConnectionState.Disconnected
+            SseConnectionState.Disconnected,
         ], "Stream lifecycle should progress Connecting -> Connected -> Disconnected.");
     }
 
@@ -59,7 +59,7 @@ public sealed class SseEventClientTests
             requestPath = req.RequestUri?.AbsolutePath;
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent("event: session.revoked\ndata: {}\n\n", Encoding.UTF8, "text/event-stream")
+                Content = new StringContent("event: session.revoked\ndata: {}\n\n", Encoding.UTF8, "text/event-stream"),
             });
         });
         using var http = new HttpClient(handler) { BaseAddress = new Uri("http://127.0.0.1:5000/") };
@@ -133,7 +133,7 @@ public sealed class SseEventClientTests
                 Content = new StringContent(
                     "event: session.revoked\ndata: {}\n\n",
                     Encoding.UTF8,
-                    "text/event-stream")
+                    "text/event-stream"),
             });
         });
 
@@ -160,7 +160,7 @@ public sealed class SseEventClientTests
         using var handler = new FakeHttpMessageHandler((_, _) => Task.FromResult(
             new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StreamContent(sseStream)
+                Content = new StreamContent(sseStream),
             }));
         using var http = new HttpClient(handler) { BaseAddress = new Uri("http://127.0.0.1:5000/") };
         var client = new SseEventClient(http, "token-123", ownsHttpClient: false);
@@ -174,7 +174,7 @@ public sealed class SseEventClientTests
         probe.States.ShouldBe([
             SseConnectionState.Connecting,
             SseConnectionState.Connected,
-            SseConnectionState.Disconnected
+            SseConnectionState.Disconnected,
         ]);
     }
 }

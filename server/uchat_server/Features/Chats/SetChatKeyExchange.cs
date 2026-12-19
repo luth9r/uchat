@@ -86,7 +86,7 @@ public static class SetChatKeyExchangeHandler
             {
                 ChatId = chat.Id,
                 InitiatorUserId = command.ActorUserId,
-                KeyExchangePayload = chat.KeyExchangePayload
+                KeyExchangePayload = chat.KeyExchangePayload,
             },
             cancellationToken);
 

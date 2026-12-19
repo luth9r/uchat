@@ -19,7 +19,7 @@ public static class E2ECryptoService
         "🔐", "🛡️", "🔑", "🛰️", "🧭", "⚡", "🔥", "🌊",
         "🌙", "⭐", "💎", "🧊", "🦊", "🦉", "🐋", "🦋",
         "🍀", "🌵", "🌋", "🏔️", "🚀", "🛸", "🎯", "🎲",
-        "🧩", "🔮", "⚓", "🪐", "🌈", "🎵", "🧬", "🪙"
+        "🧩", "🔮", "⚓", "🪐", "🌈", "🎵", "🧬", "🪙",
     ];
 
     private sealed record ChatKeyExchangePayload(string PeerCapsule, string SelfCapsule, string WrappedPqSecret, int Version = 1);

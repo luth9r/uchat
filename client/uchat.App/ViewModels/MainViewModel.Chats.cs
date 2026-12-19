@@ -131,7 +131,7 @@ public sealed partial class MainViewModel
         var vm = new ChatItemViewModel(chatId, peerUserId, peerPublicKey, sharedKey, displayName, avatarPath,
             lastMessageAtUtc)
         {
-            IsPinned = _localStore.IsChatPinned(chatId)
+            IsPinned = _localStore.IsChatPinned(chatId),
         };
         Chats.Add(vm);
         ApplyChatFilter();

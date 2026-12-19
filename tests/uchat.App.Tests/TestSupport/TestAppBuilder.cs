@@ -16,6 +16,6 @@ public static class TestAppBuilder
             .WithInterFont()
             .UseHeadless(new AvaloniaHeadlessPlatformOptions
             {
-                UseHeadlessDrawing = false
+                UseHeadlessDrawing = false,
             });
 }

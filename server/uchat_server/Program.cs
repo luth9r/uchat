@@ -1,4 +1,4 @@
-﻿using JasperFx.Resources;
+using JasperFx.Resources;
 using Scalar.AspNetCore;
 using uchat_blob;
 using uchat_server.Domain.Common;

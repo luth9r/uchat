@@ -15,12 +15,12 @@ public sealed class LocalAccountStore
     private static readonly string[] AvatarPalette =
     [
         "#E17076", "#FAA774", "#A695E7", "#7BC862",
-        "#6EC9CB", "#65AADD", "#EE7AAE", "#E5B842"
+        "#6EC9CB", "#65AADD", "#EE7AAE", "#E5B842",
     ];
 
     private static readonly HashSet<string> AllowedAvatarExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
-        ".png", ".jpg", ".jpeg", ".webp", ".bmp", ".gif"
+        ".png", ".jpg", ".jpeg", ".webp", ".bmp", ".gif",
     };
 
     private readonly string _filePath;

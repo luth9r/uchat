@@ -107,7 +107,7 @@ public sealed class AttachmentTransferTests
             $"/blob/download/{attachmentId}",
             _ => new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new ByteArrayContent(storedBlob!)
+                Content = new ByteArrayContent(storedBlob!),
             });
 
         using var handler = router.BuildHandler();
@@ -215,7 +215,7 @@ public sealed class AttachmentTransferTests
                 $"/blob/download/{attachmentId}",
                 _ => new HttpResponseMessage(HttpStatusCode.OK)
                 {
-                    Content = new ByteArrayContent(uploadedBlob!)
+                    Content = new ByteArrayContent(uploadedBlob!),
                 });
         });
 
@@ -348,7 +348,7 @@ public sealed class AttachmentTransferTests
             0x54, 0x78, 0x9C, 0x63, 0x00, 0x01, 0x00, 0x00,
             0x05, 0x00, 0x01, 0x0D, 0x0A, 0x2D, 0xB4, 0x00,
             0x00, 0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE,
-            0x42, 0x60, 0x82
+            0x42, 0x60, 0x82,
         ];
 
         var attachmentId = Guid.NewGuid();
@@ -372,7 +372,7 @@ public sealed class AttachmentTransferTests
                 $"/blob/download/{attachmentId}",
                 _ => new HttpResponseMessage(HttpStatusCode.OK)
                 {
-                    Content = new ByteArrayContent(encryptedBlob!)
+                    Content = new ByteArrayContent(encryptedBlob!),
                 });
         });
 

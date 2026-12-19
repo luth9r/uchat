@@ -54,7 +54,7 @@ internal static class UiPlatformHelper
         var target = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
         {
             Title = title,
-            SuggestedFileName = suggestedFileName
+            SuggestedFileName = suggestedFileName,
         });
 
         if (target is null)
@@ -81,7 +81,7 @@ internal static class UiPlatformHelper
         {
             Title = title,
             AllowMultiple = allowMultiple,
-            FileTypeFilter = fileTypeFilter
+            FileTypeFilter = fileTypeFilter,
         });
     }
 

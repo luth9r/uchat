@@ -14,7 +14,7 @@ public sealed class MemoryCacheInviteStore(IMemoryCache cache) : IInviteStore
         var expiresUtc = DateTime.SpecifyKind(invite.ExpiresAtUtc, DateTimeKind.Utc);
         var options = new MemoryCacheEntryOptions
         {
-            AbsoluteExpiration = new DateTimeOffset(expiresUtc)
+            AbsoluteExpiration = new DateTimeOffset(expiresUtc),
         };
 
         lock (_gate)
@@ -49,7 +49,7 @@ public sealed class MemoryCacheInviteStore(IMemoryCache cache) : IInviteStore
                 var quotaTtl = nextMidnightUtc - utcNow;
                 cache.Set(quotaKey, nextCount, new MemoryCacheEntryOptions
                 {
-                    AbsoluteExpirationRelativeToNow = quotaTtl > TimeSpan.Zero ? quotaTtl : TimeSpan.FromMinutes(1)
+                    AbsoluteExpirationRelativeToNow = quotaTtl > TimeSpan.Zero ? quotaTtl : TimeSpan.FromMinutes(1),
                 });
                 remainingToday = Math.Max(0, dailyLimit - nextCount);
             }

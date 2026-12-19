@@ -27,7 +27,7 @@ public sealed class CreateInviteTests : SqliteTestBase
         var config = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
-                ["Invites:DailyRegistrationLimit"] = "3"
+                ["Invites:DailyRegistrationLimit"] = "3",
             })
             .Build();
 

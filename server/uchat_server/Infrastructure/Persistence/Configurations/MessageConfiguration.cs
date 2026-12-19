@@ -5,7 +5,7 @@ using uchat_server.Domain.Messages;
 
 namespace uchat_server.Infrastructure.Persistence.Configurations;
 
-public sealed class MessageConfiguration : IEntityTypeConfiguration<Message>
+internal sealed class MessageConfiguration : IEntityTypeConfiguration<Message>
 {
     public void Configure(EntityTypeBuilder<Message> builder)
     {

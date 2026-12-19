@@ -17,7 +17,7 @@ public sealed class SseEventClient : IAsyncDisposable
             new HttpClient
             {
                 BaseAddress = new Uri(baseUrl.TrimEnd('/') + "/"),
-                Timeout = Timeout.InfiniteTimeSpan
+                Timeout = Timeout.InfiniteTimeSpan,
             },
             sessionToken,
             ownsHttpClient: true,

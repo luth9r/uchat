@@ -159,7 +159,7 @@ public sealed class UchatApiClient : IDisposable
         {
             using var request = new HttpRequestMessage(HttpMethod.Put, uploadUrl)
             {
-                Content = new ByteArrayContent(encryptedPayload)
+                Content = new ByteArrayContent(encryptedPayload),
             };
             request.Content.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
 

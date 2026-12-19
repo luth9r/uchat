@@ -115,7 +115,7 @@ internal static class UiVisualInspector
         TextBox tb when !string.IsNullOrWhiteSpace(tb.Text) => $"text=\"{Truncate(tb.Text)}\"",
         TextBox tb when !string.IsNullOrWhiteSpace(tb.Watermark) => $"watermark=\"{Truncate(tb.Watermark)}\"",
         Button btn when btn.Content is string s && !string.IsNullOrWhiteSpace(s) => $"button=\"{Truncate(s)}\"",
-        _ => string.Empty
+        _ => string.Empty,
     };
 
     private static string Truncate(string value, int maxLength = 60)

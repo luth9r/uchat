@@ -116,7 +116,7 @@ public static class AcceptChatInviteHandler
                 IssuerUserId = issuer.Id,
                 IssuerPublicKey = issuer.PublicKey,
                 ConsumerUserId = consumer.Id,
-                ConsumerPublicKey = consumer.PublicKey
+                ConsumerPublicKey = consumer.PublicKey,
             },
             cancellationToken);
 

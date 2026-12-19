@@ -14,7 +14,7 @@ public sealed class LocalFileBlobStoreTests : IDisposable
         var config = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
-                ["Attachments:StoragePath"] = _tempDir
+                ["Attachments:StoragePath"] = _tempDir,
             })
             .Build();
 

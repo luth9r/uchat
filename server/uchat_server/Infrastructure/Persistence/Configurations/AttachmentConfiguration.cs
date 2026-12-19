@@ -5,7 +5,7 @@ using uchat_server.Domain.Common;
 
 namespace uchat_server.Infrastructure.Persistence.Configurations;
 
-public sealed class AttachmentConfiguration : IEntityTypeConfiguration<Attachment>
+internal sealed class AttachmentConfiguration : IEntityTypeConfiguration<Attachment>
 {
     public void Configure(EntityTypeBuilder<Attachment> builder)
     {

@@ -10,7 +10,7 @@ public sealed record ClientConfig(
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
-        PropertyNameCaseInsensitive = true
+        PropertyNameCaseInsensitive = true,
     };
 
     public static ClientConfig Load(string? filePath = null)

@@ -7,7 +7,7 @@ using uchat_server.Domain.Users;
 
 namespace uchat_server.Infrastructure.Security;
 
-public sealed class SessionTokenAuthenticationHandler(
+internal sealed class SessionTokenAuthenticationHandler(
     IOptionsMonitor<AuthenticationSchemeOptions> options,
     ILoggerFactory logger,
     UrlEncoder encoder,
@@ -48,7 +48,7 @@ public sealed class SessionTokenAuthenticationHandler(
             Status = StatusCodes.Status401Unauthorized,
             Title = "Unauthorized",
             Detail = "Valid Bearer session token is required.",
-            Extensions = { ["errorCode"] = "Session.Unauthorized" }
+            Extensions = { ["errorCode"] = "Session.Unauthorized" },
         };
 
         await Response.WriteAsJsonAsync(problem);
