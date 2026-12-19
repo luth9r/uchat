@@ -61,12 +61,36 @@ public static class ChangePassword
 
 public static class ChangePasswordHandler
 {
-    public static Task<Result<ChangePasswordResponse>> Handle(
+    public static async Task<Result<ChangePasswordResponse>> Handle(
         ChangePassword.Command command,
         AppDbContext db,
         ISessionStore sessionStore,
         IPasswordHasher passwordHasher,
         IPushNotifier notifier,
-        CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+        CancellationToken cancellationToken)
+    {
+        var user = await db.FindUserByIdAsync(command.UserId, cancellationToken);
+        if (user is null)
+        {
+            return UserErrors.NotFound;
+        }
+
+        if (!passwordHasher.Verify(command.CurrentClientAuthHash, user.PasswordHash))
+        {
+            return UserErrors.InvalidCredentials;
+        }
+
+        var newServerPasswordHash = passwordHasher.Hash(command.NewClientAuthHash);
+        var changeResult = user.ChangePassword(newServerPasswordHash, command.NewEncryptedPrivateKey);
+        if (changeResult.IsFailure)
+        {
+            return changeResult.Error;
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+        await notifier.DisconnectUserAsync(user.Id, cancellationToken);
+        var newSessionToken = sessionStore.IssueSession(user.Id);
+
+        return new ChangePasswordResponse(newSessionToken);
+    }
 }
