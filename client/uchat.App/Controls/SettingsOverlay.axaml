@@ -9,14 +9,7 @@
                                IsOpen="{Binding IsSettingsOpen}"
                                CloseCommand="{Binding CloseSettingsCommand}">
     <controls:ModalDialogOverlay.HeaderAction>
-      <Button Command="{Binding ToggleThemeCommand}"
-              Classes="icon"
-              ToolTip.Tip="{Binding ThemeToggleLabel}">
-        <TextBlock Text="{Binding ThemeToggleIcon}"
-                   FontSize="15"
-                   HorizontalAlignment="Center"
-                   VerticalAlignment="Center" />
-      </Button>
+      <controls:ThemeToggleButton />
     </controls:ModalDialogOverlay.HeaderAction>
 
     <controls:ModalDialogOverlay.DialogContent>
@@ -24,31 +17,12 @@
       <!-- Account -->
       <StackPanel Spacing="6">
         <TextBlock Text="Account" Classes="field-label" />
-        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-          <Border Grid.Column="0" Classes="readonly-box" Padding="10,0,4,0">
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
-              <TextBlock Grid.Column="0"
-                         Text="{Binding DisplayedAccountIdText}"
-                         FontSize="11"
-                         Opacity="0.85"
-                         VerticalAlignment="Center"
-                         TextTrimming="CharacterEllipsis" />
-              <Button Grid.Column="1"
-                      Command="{Binding ToggleAccountIdVisibilityCommand}"
-                      Classes="subtle-icon"
-                      ToolTip.Tip="{Binding AccountIdEyeToolTip}">
-                <TextBlock Text="👁"
-                           FontSize="12"
-                           HorizontalAlignment="Center"
-                           VerticalAlignment="Center" />
-              </Button>
-            </Grid>
-          </Border>
-          <Button Grid.Column="1"
-                  Content="Copy"
-                  Click="OnCopyAccountIdClick"
-                  Classes="copy-btn" />
-        </Grid>
+        <controls:CopyableReadOnlyField DisplayText="{Binding DisplayedAccountIdText}"
+                                        CopyText="{Binding CurrentUserIdText}"
+                                        TextFontSize="11"
+                                        ShowVisibilityToggle="True"
+                                        ToggleVisibilityCommand="{Binding ToggleAccountIdVisibilityCommand}"
+                                        ToggleVisibilityToolTip="{Binding AccountIdEyeToolTip}" />
       </StackPanel>
 
       <Separator />
@@ -57,31 +31,11 @@
       <StackPanel Spacing="8">
         <TextBlock Text="Messaging &amp; Privacy" Classes="field-label" />
 
-        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-          <TextBlock Grid.Column="0"
-                     Text="Send message with Enter"
-                     FontSize="13"
-                     VerticalAlignment="Center"
-                     TextTrimming="CharacterEllipsis" />
-          <ToggleSwitch Grid.Column="1"
-                        IsChecked="{Binding SendWithEnter}"
-                        OnContent=""
-                        OffContent=""
-                        MinWidth="0" />
-        </Grid>
+        <controls:SettingToggleRow Label="Send message with Enter"
+                                   IsChecked="{Binding SendWithEnter}" />
 
-        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-          <TextBlock Grid.Column="0"
-                     Text="Auto-load image previews"
-                     FontSize="13"
-                     VerticalAlignment="Center"
-                     TextTrimming="CharacterEllipsis" />
-          <ToggleSwitch Grid.Column="1"
-                        IsChecked="{Binding AutoLoadImagePreviews}"
-                        OnContent=""
-                        OffContent=""
-                        MinWidth="0" />
-        </Grid>
+        <controls:SettingToggleRow Label="Auto-load image previews"
+                                   IsChecked="{Binding AutoLoadImagePreviews}" />
 
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
           <TextBlock Grid.Column="0"
@@ -151,10 +105,9 @@
         </Button>
 
         <Button Command="{Binding LogoutCommand}"
+                Content="Log Out"
                 HorizontalAlignment="Stretch"
-                Classes="secondary">
-          <TextBlock Text="Log Out" Foreground="{DynamicResource DangerForegroundBrush}" />
-        </Button>
+                Classes="secondary danger" />
       </StackPanel>
     </StackPanel>
     </controls:ModalDialogOverlay.DialogContent>

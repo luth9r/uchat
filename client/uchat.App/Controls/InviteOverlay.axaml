@@ -70,21 +70,8 @@
                    FontSize="12"
                    IsVisible="{Binding ShowRegistrationQuota}" />
 
-        <Grid ColumnDefinitions="*,Auto"
-              ColumnSpacing="6"
-              IsVisible="{Binding GeneratedInviteUri, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-          <Border Grid.Column="0" Classes="readonly-box">
-            <TextBlock Text="{Binding GeneratedInviteUri}"
-                       FontSize="12"
-                       Opacity="0.85"
-                       VerticalAlignment="Center"
-                       TextTrimming="CharacterEllipsis" />
-          </Border>
-          <Button Grid.Column="1"
-                  Content="Copy"
-                  Click="OnCopyInviteUriClick"
-                  Classes="copy-btn" />
-        </Grid>
+        <controls:CopyableReadOnlyField DisplayText="{Binding GeneratedInviteUri}"
+                                        IsVisible="{Binding GeneratedInviteUri, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
         <Border Background="White"
                 CornerRadius="8"

@@ -1,0 +1,14 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:uchat.App.ViewModels"
+             x:Class="uchat.App.Controls.ThemeToggleButton"
+             x:DataType="vm:MainViewModel">
+  <Button Command="{Binding ToggleThemeCommand}"
+          Classes="icon"
+          ToolTip.Tip="{Binding ThemeToggleLabel}">
+    <TextBlock Text="{Binding ThemeToggleIcon}"
+               FontSize="15"
+               HorizontalAlignment="Center"
+               VerticalAlignment="Center" />
+  </Button>
+</UserControl>

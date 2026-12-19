@@ -39,12 +39,7 @@
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:MessageItemViewModel">
               <Button Click="OnSearchResultClick"
-                      HorizontalAlignment="Stretch"
-                      HorizontalContentAlignment="Stretch"
-                      Padding="8,6"
-                      Margin="0,2"
-                      Background="{DynamicResource SubtleBadgeFillBrush}"
-                      CornerRadius="6">
+                      Classes="list-item">
                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
                   <TextBlock Grid.Column="0"
                              Text="{Binding SenderName}"
