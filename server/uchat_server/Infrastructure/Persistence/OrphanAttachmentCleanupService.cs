@@ -1,22 +1,16 @@
+using Microsoft.EntityFrameworkCore;
 using uchat_server.Domain.Attachments;
 
 namespace uchat_server.Infrastructure.Persistence;
 
-public sealed partial class OrphanAttachmentCleanupService : BackgroundService
+public sealed partial class OrphanAttachmentCleanupService(
+    IServiceScopeFactory scopeFactory,
+    IAttachmentStore attachmentStore,
+    TimeProvider timeProvider,
+    ILogger<OrphanAttachmentCleanupService> logger) : BackgroundService
 {
     public static readonly TimeSpan DefaultInterval = TimeSpan.FromMinutes(30);
     public static readonly TimeSpan DefaultGracePeriod = TimeSpan.FromHours(1);
-
-    private readonly ILogger<OrphanAttachmentCleanupService> _logger;
-
-    public OrphanAttachmentCleanupService(
-        IServiceScopeFactory scopeFactory,
-        IAttachmentStore attachmentStore,
-        TimeProvider timeProvider,
-        ILogger<OrphanAttachmentCleanupService> logger)
-    {
-        _logger = logger;
-    }
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Failed to clean up orphaned attachments.")]
     private static partial void LogCleanupFailed(ILogger logger, Exception exception);
@@ -36,11 +30,34 @@ public sealed partial class OrphanAttachmentCleanupService : BackgroundService
             }
             catch (Exception ex)
             {
-                LogCleanupFailed(_logger, ex);
+                LogCleanupFailed(logger, ex);
             }
         }
     }
 
-    public Task<int> CleanupOnceAsync(TimeSpan gracePeriod, CancellationToken cancellationToken = default) =>
-        throw new NotImplementedException();
+    public async Task<int> CleanupOnceAsync(TimeSpan gracePeriod, CancellationToken cancellationToken = default)
+    {
+        var cutoffUtc = timeProvider.GetUtcNow().UtcDateTime - gracePeriod;
+
+        await using var scope = scopeFactory.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        var orphans = await db.Attachments
+            .Where(a => a.CreatedAtUtc <= cutoffUtc && !db.Messages.Any(m => m.AttachmentId == a.Id))
+            .ToListAsync(cancellationToken);
+
+        if (orphans.Count == 0)
+        {
+            return 0;
+        }
+
+        foreach (var orphan in orphans)
+        {
+            await attachmentStore.DeleteAsync(orphan.Id, cancellationToken);
+        }
+
+        db.Attachments.RemoveRange(orphans);
+        await db.SaveChangesAsync(cancellationToken);
+        return orphans.Count;
+    }
 }
