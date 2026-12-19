@@ -188,6 +188,18 @@ public sealed partial class MainViewModel
             return true;
         }
 
+        if (IsEncryptionDemoOpen)
+        {
+            CloseEncryptionDemoCommand.Execute(null);
+            return true;
+        }
+
+        if (IsChatSearchOpen)
+        {
+            CloseChatSearchCommand.Execute(null);
+            return true;
+        }
+
         if (IsSelectionMode)
         {
             ClearMessageSelection();

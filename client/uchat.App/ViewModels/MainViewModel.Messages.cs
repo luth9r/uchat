@@ -156,7 +156,9 @@ public sealed partial class MainViewModel
             attachment?.SizeBytes ?? 0,
             sticker,
             dto.Reactions,
-            reply);
+            reply,
+            dto.Content,
+            ShowRawCiphertext);
     }
 
     private static string TryDecrypt(string ciphertext, byte[] sharedKey)
@@ -292,7 +294,9 @@ public sealed partial class MainViewModel
                 uploaded?.AttachmentId,
                 uploaded?.FileName,
                 uploaded?.SizeBytes ?? 0,
-                reply: reply));
+                reply: reply,
+                rawCiphertext: encrypted,
+                showRawCiphertext: ShowRawCiphertext));
             chat.LastMessageAtUtc = result.Value.SentAtUtc;
         }
 

@@ -41,7 +41,7 @@
 
         <StackPanel Spacing="6" IsVisible="{Binding IsRenamingContact}">
           <TextBlock Text="Local Contact Name" Classes="field-label" />
-          <TextBox Text="{Binding ContactNameDraft}" Classes="input" />
+          <TextBox x:Name="RenameContactBox" Text="{Binding ContactNameDraft}" Classes="input" />
           <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
             <Button Content="Cancel" Command="{Binding CancelRenameContactCommand}" Classes="compact" />
             <Button Content="Save" Command="{Binding SaveRenameContactCommand}" Classes="accent compact" />
@@ -76,6 +76,31 @@
               <TextBlock Text="Remove Photo" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
+        </StackPanel>
+
+        <Separator />
+
+        <StackPanel Spacing="8">
+          <TextBlock Text="End-to-End Encryption" Classes="field-label" />
+          <Button Command="{Binding OpenEncryptionDemoCommand}"
+                  Classes="list-item"
+                  ToolTip.Tip="Click to inspect E2E encryption pipeline">
+            <StackPanel Spacing="4">
+              <TextBlock Text="Safety Number" Classes="muted" FontSize="11" />
+              <TextBlock Text="{Binding SelectedChat.SafetyNumberEmojis}"
+                         FontSize="16" />
+              <TextBlock Text="{Binding SelectedChat.SafetyNumberHex}"
+                         FontFamily="Consolas,Menlo,monospace"
+                         FontSize="12"
+                         FontWeight="SemiBold" />
+              <TextBlock Text="ECDH P-256 + ML-KEM-768 · AES-256-GCM"
+                         Classes="muted"
+                         FontSize="10" />
+            </StackPanel>
+          </Button>
+
+          <controls:SettingToggleRow Label="Ciphertext X-Ray"
+                                     IsChecked="{Binding ShowRawCiphertext}" />
         </StackPanel>
 
         <Separator />
