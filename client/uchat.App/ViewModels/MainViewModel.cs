@@ -88,17 +88,16 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         Banner = new StatusBannerViewModel();
         Banner.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(StatusBannerViewModel.Message))
+            var mappedProperty = e.PropertyName switch
             {
-                OnPropertyChanged(nameof(StatusBanner));
-            }
-            else if (e.PropertyName == nameof(StatusBannerViewModel.Severity))
+                nameof(StatusBannerViewModel.Message) => nameof(StatusBanner),
+                nameof(StatusBannerViewModel.Severity) => nameof(StatusBannerSeverity),
+                nameof(StatusBannerViewModel.HasMessage) => nameof(HasStatusBanner),
+                _ => null
+            };
+            if (mappedProperty is not null)
             {
-                OnPropertyChanged(nameof(StatusBannerSeverity));
-            }
-            else if (e.PropertyName == nameof(StatusBannerViewModel.HasMessage))
-            {
-                OnPropertyChanged(nameof(HasStatusBanner));
+                OnPropertyChanged(mappedProperty);
             }
         };
 
@@ -107,21 +106,17 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             msg => _ = LoadAttachmentPreviewAsync(msg));
         MediaGallery.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(MediaGalleryViewModel.CurrentImage))
+            var mappedProperty = e.PropertyName switch
             {
-                OnPropertyChanged(nameof(FullscreenImageMessage));
-            }
-            else if (e.PropertyName == nameof(MediaGalleryViewModel.HasImage))
+                nameof(MediaGalleryViewModel.CurrentImage) => nameof(FullscreenImageMessage),
+                nameof(MediaGalleryViewModel.HasImage) => nameof(HasFullscreenImage),
+                nameof(MediaGalleryViewModel.CanNavigatePrevious) => nameof(CanNavigatePreviousImage),
+                nameof(MediaGalleryViewModel.CanNavigateNext) => nameof(CanNavigateNextImage),
+                _ => null
+            };
+            if (mappedProperty is not null)
             {
-                OnPropertyChanged(nameof(HasFullscreenImage));
-            }
-            else if (e.PropertyName == nameof(MediaGalleryViewModel.CanNavigatePrevious))
-            {
-                OnPropertyChanged(nameof(CanNavigatePreviousImage));
-            }
-            else if (e.PropertyName == nameof(MediaGalleryViewModel.CanNavigateNext))
-            {
-                OnPropertyChanged(nameof(CanNavigateNextImage));
+                OnPropertyChanged(mappedProperty);
             }
         };
     }
@@ -238,7 +233,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     {
         0 => string.Empty,
         1 => $"{PendingAttachments[0].FileName} ({PendingAttachments[0].SizeText})",
-        _ => $"{PendingAttachments.Count} files ({PendingAttachment.FormatByteSize(PendingAttachments.Sum(a => a.Data.LongLength))})"
+        _ => $"{PendingAttachments.Count} files ({PendingAttachment.FormatByteSize(PendingAttachments.Sum(a => a.Data.LongLength))})",
     };
 
     public string? StatusBanner
