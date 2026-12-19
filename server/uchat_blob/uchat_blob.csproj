@@ -8,4 +8,8 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\shared\uchat.Contracts\uchat.Contracts.csproj" />
+  </ItemGroup>
+
 </Project>
