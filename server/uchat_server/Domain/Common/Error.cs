@@ -6,7 +6,7 @@ public enum ErrorType
     NotFound = 1,
     Unauthorized = 2,
     Forbidden = 3,
-    Conflict = 4
+    Conflict = 4,
 }
 
 public sealed record Error(string Code, string Message, ErrorType Type)

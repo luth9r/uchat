@@ -35,6 +35,9 @@ public static class InviteErrors
 
     public static readonly Error DailyLimitReached =
         Error.Conflict("Invite.DailyLimitReached", "Daily registration invite limit reached.");
+
+    public static readonly Error InvalidType =
+        Error.Validation("Invite.InvalidType", "Invite type is invalid.");
 }
 
 public sealed class Invite : Entity
@@ -85,9 +88,17 @@ public sealed class Invite : Entity
             return InviteErrors.InvalidExpiration;
         }
 
-        if (type == InviteType.DirectChat && (!issuerUserId.HasValue || issuerUserId.Value == Guid.Empty))
+        var issuerError = type switch
         {
-            return InviteErrors.MissingIssuer;
+            InviteType.DirectChat when !issuerUserId.HasValue || issuerUserId.Value == Guid.Empty => InviteErrors.MissingIssuer,
+            InviteType.Registration when issuerUserId.HasValue && issuerUserId.Value == Guid.Empty => InviteErrors.MissingIssuer,
+            InviteType.DirectChat or InviteType.Registration => null,
+            _ => InviteErrors.InvalidType,
+        };
+
+        if (issuerError is not null)
+        {
+            return issuerError;
         }
 
         return new Invite(validCode.Value, type, issuerUserId, expiresAtUtc);

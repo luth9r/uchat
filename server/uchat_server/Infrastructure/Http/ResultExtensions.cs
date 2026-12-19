@@ -2,7 +2,7 @@ using uchat_server.Domain.Common;
 
 namespace uchat_server.Infrastructure.Http;
 
-public static class ResultExtensions
+internal static class ResultExtensions
 {
     public static IResult ToHttpResult(this Result result) =>
         result.IsSuccess ? Results.NoContent() : result.Error.ToProblemResult();
@@ -19,7 +19,7 @@ public static class ResultExtensions
             ErrorType.Unauthorized => (StatusCodes.Status401Unauthorized, "Unauthorized"),
             ErrorType.Forbidden => (StatusCodes.Status403Forbidden, "Forbidden"),
             ErrorType.Conflict => (StatusCodes.Status409Conflict, "Conflict"),
-            _ => (StatusCodes.Status500InternalServerError, "Server Error")
+            _ => (StatusCodes.Status500InternalServerError, "Server Error"),
         };
 
         return Results.Problem(
@@ -28,7 +28,7 @@ public static class ResultExtensions
             detail: error.Message,
             extensions: new Dictionary<string, object?>
             {
-                ["errorCode"] = error.Code
+                ["errorCode"] = error.Code,
             });
     }
 }

@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace uchat_server.Infrastructure.Http;
 
-public sealed partial class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IExceptionHandler
+internal sealed partial class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IExceptionHandler
 {
     [LoggerMessage(Level = LogLevel.Error, Message = "Unhandled exception while processing {Method} {Path}")]
     private static partial void LogUnhandledException(ILogger logger, Exception exception, string method, PathString path);
@@ -26,7 +26,7 @@ public sealed partial class GlobalExceptionHandler(ILogger<GlobalExceptionHandle
             {
                 Status = StatusCodes.Status400BadRequest,
                 Title = "Validation Error",
-                Extensions = { ["errorCode"] = "Validation.Failed" }
+                Extensions = { ["errorCode"] = "Validation.Failed" },
             };
 
             httpContext.Response.StatusCode = StatusCodes.Status400BadRequest;
@@ -41,7 +41,7 @@ public sealed partial class GlobalExceptionHandler(ILogger<GlobalExceptionHandle
             Status = StatusCodes.Status500InternalServerError,
             Title = "Internal Server Error",
             Detail = "An unexpected error occurred.",
-            Extensions = { ["errorCode"] = "Server.UnexpectedError" }
+            Extensions = { ["errorCode"] = "Server.UnexpectedError" },
         };
 
         httpContext.Response.StatusCode = problem.Status.Value;

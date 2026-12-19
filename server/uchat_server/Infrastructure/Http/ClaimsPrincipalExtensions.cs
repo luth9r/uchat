@@ -2,7 +2,7 @@ using System.Security.Claims;
 
 namespace uchat_server.Infrastructure.Http;
 
-public static class ClaimsPrincipalExtensions
+internal static class ClaimsPrincipalExtensions
 {
     public static Guid GetUserId(this ClaimsPrincipal principal)
     {

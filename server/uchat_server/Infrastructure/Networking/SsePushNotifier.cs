@@ -32,7 +32,7 @@ public sealed class SsePushNotifier(IServiceScopeFactory scopeFactory, ISessionS
         {
             SingleReader = true,
             SingleWriter = false,
-            FullMode = BoundedChannelFullMode.DropOldest
+            FullMode = BoundedChannelFullMode.DropOldest,
         });
 
         var userChannels = _connections.GetOrAdd(userId, _ => new ConcurrentDictionary<Guid, Channel<SseEvent>>());
