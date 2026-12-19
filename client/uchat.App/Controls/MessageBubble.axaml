@@ -154,8 +154,7 @@
                       VerticalAlignment="Center">
             <Button x:Name="ReactButton"
                     Classes="subtle-icon"
-                    IsVisible="{Binding CanReact}"
-                    ToolTip.Tip="Add reaction">
+                    IsVisible="{Binding CanReact}">
               <TextBlock Text="☺" FontSize="12" />
               <Button.Flyout>
                 <Flyout Placement="BottomEdgeAlignedRight">

@@ -70,10 +70,10 @@
 
           <Button Command="{Binding ClearContactAvatarCommand}"
                   IsVisible="{Binding SelectedChat.HasAvatarImage}"
-                  Classes="action-row">
+                  Classes="action-row danger">
             <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-              <ui:SymbolIcon Symbol="Delete" FontSize="14" Foreground="{DynamicResource DangerForegroundBrush}" />
-              <TextBlock Text="Remove Photo" Foreground="{DynamicResource DangerForegroundBrush}" VerticalAlignment="Center" />
+              <ui:SymbolIcon Symbol="Delete" FontSize="14" />
+              <TextBlock Text="Remove Photo" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
         </StackPanel>
@@ -115,12 +115,7 @@
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:MessageItemViewModel">
                 <Button Click="OnContactMessageClick"
-                        HorizontalAlignment="Stretch"
-                        HorizontalContentAlignment="Stretch"
-                        Padding="10,8"
-                        Margin="0,2"
-                        CornerRadius="8"
-                        Background="{DynamicResource SubtleCardFillBrush}">
+                        Classes="list-item">
                   <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
                     <Button Grid.Column="0"
                             Click="OnOpenMediaClick"

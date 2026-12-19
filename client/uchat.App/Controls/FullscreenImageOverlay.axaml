@@ -18,7 +18,7 @@
         <Button Grid.Column="1"
                 Content="Show in chat"
                 Command="{Binding ShowInChatFromFullscreenCommand}"
-                Classes="copy-btn"
+                Classes="compact"
                 ToolTip.Tip="Jump to this message in chat" />
         <Button Grid.Column="2"
                 Click="OnDownloadClick"
@@ -44,13 +44,10 @@
         <Button x:Name="FullscreenPrevButton"
                 Command="{Binding PreviousFullscreenImageCommand}"
                 IsEnabled="{Binding CanNavigatePreviousImage}"
-                Classes="icon"
+                Classes="icon floating-icon"
                 HorizontalAlignment="Left"
                 VerticalAlignment="Center"
                 Margin="8,0"
-                Background="{DynamicResource FullscreenNavBrush}"
-                BorderBrush="{DynamicResource BorderElevatedBrush}"
-                BorderThickness="1"
                 ToolTip.Tip="Previous image">
           <ui:SymbolIcon Symbol="ChevronLeft" FontSize="15" />
         </Button>
@@ -58,13 +55,10 @@
         <Button x:Name="FullscreenNextButton"
                 Command="{Binding NextFullscreenImageCommand}"
                 IsEnabled="{Binding CanNavigateNextImage}"
-                Classes="icon"
+                Classes="icon floating-icon"
                 HorizontalAlignment="Right"
                 VerticalAlignment="Center"
                 Margin="8,0"
-                Background="{DynamicResource FullscreenNavBrush}"
-                BorderBrush="{DynamicResource BorderElevatedBrush}"
-                BorderThickness="1"
                 ToolTip.Tip="Next image">
           <ui:SymbolIcon Symbol="ChevronRight" FontSize="15" />
         </Button>

@@ -1,0 +1,29 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:FluentAvalonia.UI.Controls"
+             x:Class="uchat.App.Controls.CopyableReadOnlyField"
+             x:Name="Root">
+  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+    <Border Grid.Column="0" Classes="readonly-box" Padding="10,0,4,0">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+        <TextBlock Grid.Column="0"
+                   Text="{Binding DisplayText, ElementName=Root}"
+                   FontSize="{Binding TextFontSize, ElementName=Root}"
+                   Opacity="0.85"
+                   VerticalAlignment="Center"
+                   TextTrimming="CharacterEllipsis" />
+        <Button Grid.Column="1"
+                IsVisible="{Binding ShowVisibilityToggle, ElementName=Root}"
+                Command="{Binding ToggleVisibilityCommand, ElementName=Root}"
+                Classes="subtle-icon"
+                ToolTip.Tip="{Binding ToggleVisibilityToolTip, ElementName=Root}">
+          <ui:SymbolIcon Symbol="View" FontSize="14" />
+        </Button>
+      </Grid>
+    </Border>
+    <Button Grid.Column="1"
+            Content="Copy"
+            Click="OnCopyClick"
+            Classes="copy-btn" />
+  </Grid>
+</UserControl>

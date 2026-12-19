@@ -102,10 +102,7 @@
                 Grid.Column="0"
                 Click="OnAttachFileClick"
                 IsEnabled="{Binding CanSendMessage}"
-                Classes="icon"
-                Width="38"
-                Height="38"
-                VerticalAlignment="Bottom"
+                Classes="icon composer-icon"
                 ToolTip.Tip="Attach encrypted files">
           <ui:SymbolIcon Symbol="Attach" FontSize="15" />
         </Button>
@@ -113,10 +110,7 @@
         <Button x:Name="EmojiStickerButton"
                 Grid.Column="1"
                 IsEnabled="{Binding CanSendMessage}"
-                Classes="icon"
-                Width="38"
-                Height="38"
-                VerticalAlignment="Bottom">
+                Classes="icon composer-icon">
           <TextBlock Text="☺" FontSize="16" VerticalAlignment="Center" HorizontalAlignment="Center" />
           <Button.Flyout>
             <Flyout Placement="TopEdgeAlignedLeft">
@@ -132,12 +126,7 @@
                     <DataTemplate x:DataType="x:String">
                       <Button Content="{Binding}"
                               Click="OnEmojiClick"
-                              Width="34"
-                              Height="34"
-                              Padding="0"
-                              CornerRadius="6"
-                              FontSize="16"
-                              Background="Transparent" />
+                              Classes="picker-emoji" />
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
@@ -155,11 +144,7 @@
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="services:StickerItem">
                         <Button Click="OnStickerClick"
-                                Width="96"
-                                Height="72"
-                                Padding="6,8"
-                                CornerRadius="8"
-                                Background="{DynamicResource SubtleBadgeFillBrush}">
+                                Classes="picker-sticker">
                           <StackPanel Spacing="4" HorizontalAlignment="Center" VerticalAlignment="Center">
                             <TextBlock Text="{Binding Emoji}"
                                        FontSize="26"
@@ -189,10 +174,7 @@
                 Grid.Column="3"
                 Command="{Binding SendMessageCommand}"
                 IsEnabled="{Binding CanSendMessage}"
-                Classes="accent icon"
-                Width="38"
-                Height="38"
-                VerticalAlignment="Bottom"
+                Classes="accent icon composer-icon"
                 ToolTip.Tip="Send">
           <ui:SymbolIcon Symbol="Send" FontSize="15" />
         </Button>
