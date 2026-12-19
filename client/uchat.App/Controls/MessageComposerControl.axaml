@@ -116,8 +116,7 @@
                 Classes="icon"
                 Width="38"
                 Height="38"
-                VerticalAlignment="Bottom"
-                ToolTip.Tip="Emojis &amp; Stickers">
+                VerticalAlignment="Bottom">
           <TextBlock Text="☺" FontSize="16" VerticalAlignment="Center" HorizontalAlignment="Center" />
           <Button.Flyout>
             <Flyout Placement="TopEdgeAlignedLeft">
