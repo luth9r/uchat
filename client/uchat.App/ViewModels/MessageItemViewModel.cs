@@ -33,7 +33,9 @@ public sealed partial class MessageItemViewModel : ObservableObject
         long attachmentSizeBytes = 0,
         StickerMetadata? sticker = null,
         IEnumerable<MessageReactionDto>? reactions = null,
-        ReplyMetadata? reply = null)
+        ReplyMetadata? reply = null,
+        string? rawCiphertext = null,
+        bool showRawCiphertext = false)
     {
         MessageId = messageId;
         SenderId = senderId;
@@ -48,6 +50,8 @@ public sealed partial class MessageItemViewModel : ObservableObject
         _attachmentSizeBytes = isDeleted ? 0 : attachmentSizeBytes;
         _stickerEmoji = isDeleted ? null : sticker?.Emoji;
         _stickerLabel = isDeleted ? null : sticker?.Label;
+        _rawCiphertext = isDeleted ? null : rawCiphertext;
+        _showRawCiphertext = showRawCiphertext;
         ReplyToMessageId = isDeleted ? null : reply?.MessageId;
         ReplyToSenderName = isDeleted ? null : reply?.SenderName;
         ReplyToPreview = isDeleted ? null : reply?.PreviewText;
@@ -96,6 +100,32 @@ public sealed partial class MessageItemViewModel : ObservableObject
 
     [ObservableProperty]
     private bool _isEdited;
+
+    [ObservableProperty]
+    private string? _rawCiphertext;
+
+    [ObservableProperty]
+    private bool _showRawCiphertext;
+
+    public bool HasRawCiphertext => !IsDeleted && !string.IsNullOrWhiteSpace(RawCiphertext);
+    public bool ShowCiphertextXRay => ShowRawCiphertext && HasRawCiphertext;
+
+    public string CiphertextWireSummary
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(RawCiphertext))
+            {
+                return string.Empty;
+            }
+
+            var (nonceHex, tagHex, _, totalBytes) = E2ECryptoService.InspectWirePayload(RawCiphertext);
+            var preview = RawCiphertext.Length > 72
+                ? $"{RawCiphertext[..72]}…"
+                : RawCiphertext;
+            return $"Nonce: {nonceHex} · Tag: {tagHex[..Math.Min(12, tagHex.Length)]}… ({totalBytes} B)\nWire: {preview}";
+        }
+    }
 
     [ObservableProperty]
     private bool _isDeleted;
@@ -300,8 +330,12 @@ public sealed partial class MessageItemViewModel : ObservableObject
             AttachmentPreviewBitmap = null;
             StickerEmoji = null;
             StickerLabel = null;
+            RawCiphertext = null;
             SetReactions(null);
         }
+
+        OnPropertyChanged(nameof(HasRawCiphertext));
+        OnPropertyChanged(nameof(ShowCiphertextXRay));
 
         OnPropertyChanged(nameof(IsSticker));
         OnPropertyChanged(nameof(HasReply));
@@ -319,6 +353,16 @@ public sealed partial class MessageItemViewModel : ObservableObject
         OnPropertyChanged(nameof(TextOpacity));
         OnPropertyChanged(nameof(TextFontStyle));
     }
+
+    partial void OnRawCiphertextChanged(string? value)
+    {
+        OnPropertyChanged(nameof(HasRawCiphertext));
+        OnPropertyChanged(nameof(ShowCiphertextXRay));
+        OnPropertyChanged(nameof(CiphertextWireSummary));
+    }
+
+    partial void OnShowRawCiphertextChanged(bool value) =>
+        OnPropertyChanged(nameof(ShowCiphertextXRay));
 
     partial void OnIsEditingChanged(bool value)
     {

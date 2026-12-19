@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using uchat.App.Services;
@@ -11,6 +12,19 @@ public sealed partial class ContactInfoPanel : UserControl
     public ContactInfoPanel()
     {
         InitializeComponent();
+        RenameContactBox.AddHandler(InputElement.KeyDownEvent, OnRenameKeyDown, RoutingStrategies.Tunnel);
+    }
+
+    private void OnRenameKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter &&
+            DataContext is MainViewModel vm &&
+            vm.IsRenamingContact &&
+            vm.SaveRenameContactCommand.CanExecute(null))
+        {
+            e.Handled = true;
+            vm.SaveRenameContactCommand.Execute(null);
+        }
     }
 
     private void OnChooseAvatarClick(object? sender, RoutedEventArgs e)

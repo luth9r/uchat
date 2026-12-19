@@ -36,6 +36,9 @@
         <controls:SettingToggleRow Label="Auto-load image previews"
                                    IsChecked="{Binding AutoLoadImagePreviews}" />
 
+        <controls:SettingToggleRow Label="Show Raw Ciphertext (X-Ray)"
+                                   IsChecked="{Binding ShowRawCiphertext}" />
+
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
           <TextBlock Grid.Column="0"
                      Text="Double-click"
@@ -65,7 +68,7 @@
           <TextBlock Text="Change Master Password" TextTrimming="CharacterEllipsis" />
         </Button>
 
-        <StackPanel Spacing="10" IsVisible="{Binding IsChangingPassword}">
+        <StackPanel x:Name="ChangePasswordForm" Spacing="10" IsVisible="{Binding IsChangingPassword}">
           <controls:FormField Label="Current Master Password"
                               Text="{Binding CurrentPasswordInput}"
                               IsPassword="True"

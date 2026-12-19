@@ -107,14 +107,45 @@ public sealed partial class MainView : UserControl
 
     private void OnMainViewKeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.Key != Key.Escape || DataContext is not MainViewModel vm)
+        if (DataContext is not MainViewModel vm)
         {
             return;
         }
 
-        if (vm.TryHandleBackNavigation(isCompactViewport: false))
+        if (e.Key == Key.Escape)
+        {
+            if (vm.TryHandleBackNavigation(isCompactViewport: false))
+            {
+                e.Handled = true;
+            }
+
+            return;
+        }
+
+        if (vm.HasFullscreenImage)
+        {
+            if (e.Key == Key.Left && vm.PreviousFullscreenImageCommand.CanExecute(null))
+            {
+                e.Handled = true;
+                vm.PreviousFullscreenImageCommand.Execute(null);
+            }
+            else if (e.Key == Key.Right && vm.NextFullscreenImageCommand.CanExecute(null))
+            {
+                e.Handled = true;
+                vm.NextFullscreenImageCommand.Execute(null);
+            }
+
+            return;
+        }
+
+        if (e.Key == Key.F &&
+            (e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.KeyModifiers.HasFlag(KeyModifiers.Meta)) &&
+            vm.IsAuthenticated &&
+            vm.SelectedChat is not null &&
+            vm.ToggleChatSearchCommand.CanExecute(null))
         {
             e.Handled = true;
+            vm.ToggleChatSearchCommand.Execute(null);
         }
     }
 }

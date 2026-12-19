@@ -50,7 +50,9 @@ public sealed partial class MainViewModel
                     isEdited: false,
                     isDeleted: false,
                     sticker: new StickerMetadata(sticker.Id, sticker.Emoji, sticker.Label),
-                    reply: reply));
+                    reply: reply,
+                    rawCiphertext: encrypted,
+                    showRawCiphertext: ShowRawCiphertext));
                 chat.LastMessageAtUtc = result.Value.SentAtUtc;
             }
 

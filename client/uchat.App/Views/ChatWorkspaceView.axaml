@@ -156,6 +156,7 @@
 
     <controls:InviteOverlay />
     <controls:SettingsOverlay />
+    <controls:EncryptionDemoOverlay />
     <controls:FullscreenImageOverlay />
   </Panel>
 </UserControl>

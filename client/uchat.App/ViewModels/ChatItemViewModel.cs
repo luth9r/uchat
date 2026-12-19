@@ -21,7 +21,7 @@ public sealed partial class ChatItemViewModel : ObservableObject
         ChatId = chatId;
         PeerUserId = peerUserId;
         PeerPublicKey = peerPublicKey;
-        SharedKey = sharedKey;
+        _sharedKey = sharedKey;
         _displayName = displayName;
         _lastMessageAtUtc = lastMessageAtUtc;
         AvatarBackground = Brush.Parse(LocalAccountStore.GetAvatarColorHex(peerUserId));
@@ -29,10 +29,21 @@ public sealed partial class ChatItemViewModel : ObservableObject
         Messages.CollectionChanged += (_, _) => RefreshDateSeparators();
     }
 
+    private byte[] _sharedKey;
+
     public Guid ChatId { get; }
     public Guid PeerUserId { get; }
     public string PeerPublicKey { get; }
-    public byte[] SharedKey { get; set; }
+
+    public byte[] SharedKey
+    {
+        get => _sharedKey;
+        set
+        {
+            _sharedKey = value;
+            RefreshEncryptionInfo();
+        }
+    }
     public IBrush AvatarBackground { get; }
     public ObservableCollection<MessageItemViewModel> Messages { get; } = [];
 
@@ -66,6 +77,16 @@ public sealed partial class ChatItemViewModel : ObservableObject
     public bool HasAvatarImage => AvatarBitmap is not null;
     public bool HasUnread => UnreadCount > 0;
     public string PinMenuText => IsPinned ? "Unpin Chat" : "Pin Chat";
+    public string SafetyNumberHex => E2ECryptoService.ComputeSafetyNumber(SharedKey).HexCode;
+    public string SafetyNumberEmojis => E2ECryptoService.ComputeSafetyNumber(SharedKey).EmojiCode;
+    public string PeerKeyFingerprint => E2ECryptoService.ComputeKeyFingerprint(PeerPublicKey);
+
+    public void RefreshEncryptionInfo()
+    {
+        OnPropertyChanged(nameof(SafetyNumberHex));
+        OnPropertyChanged(nameof(SafetyNumberEmojis));
+        OnPropertyChanged(nameof(PeerKeyFingerprint));
+    }
     public string UnreadCountText => UnreadCount > 99
         ? "99+"
         : UnreadCount.ToString(CultureInfo.InvariantCulture);

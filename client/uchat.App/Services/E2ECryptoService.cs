@@ -14,6 +14,13 @@ public static class E2ECryptoService
 {
     private const int SharedKeyBytes = 32;
     private static readonly byte[] HybridHkdfInfo = Encoding.UTF8.GetBytes("uchat-hybrid-p256-mlkem768-v1");
+    private static readonly string[] SafetyEmojis =
+    [
+        "🔐", "🛡️", "🔑", "🛰️", "🧭", "⚡", "🔥", "🌊",
+        "🌙", "⭐", "💎", "🧊", "🦊", "🦉", "🐋", "🦋",
+        "🍀", "🌵", "🌋", "🏔️", "🚀", "🛸", "🎯", "🎲",
+        "🧩", "🔮", "⚓", "🪐", "🌈", "🎵", "🧬", "🪙"
+    ];
 
     private sealed record ChatKeyExchangePayload(string PeerCapsule, string SelfCapsule, string WrappedPqSecret, int Version = 1);
 
@@ -138,6 +145,67 @@ public static class E2ECryptoService
 
     public static byte[] DecryptPrivateKey(string payloadBase64, string masterPassword) =>
         PasswordVault.Unprotect(payloadBase64, masterPassword);
+
+    public static (string HexCode, string EmojiCode) ComputeSafetyNumber(byte[] sharedKey)
+    {
+        if (sharedKey is null || sharedKey.Length == 0)
+        {
+            return ("---- ---- ---- ----", "🔒 🔒 🔒 🔒");
+        }
+
+        var hash = SHA256.HashData(sharedKey);
+        var hex = Convert.ToHexString(hash.AsSpan(0, 8));
+        var hexCode = $"{hex[..4]} {hex[4..8]} {hex[8..12]} {hex[12..16]}";
+        var emojiCode = string.Join(
+            ' ',
+            SafetyEmojis[hash[8] % SafetyEmojis.Length],
+            SafetyEmojis[hash[9] % SafetyEmojis.Length],
+            SafetyEmojis[hash[10] % SafetyEmojis.Length],
+            SafetyEmojis[hash[11] % SafetyEmojis.Length]);
+
+        return (hexCode, emojiCode);
+    }
+
+    public static string ComputeKeyFingerprint(string? keyBase64)
+    {
+        if (string.IsNullOrWhiteSpace(keyBase64))
+        {
+            return "—";
+        }
+
+        var hash = SHA256.HashData(Encoding.UTF8.GetBytes(keyBase64));
+        var hex = Convert.ToHexString(hash.AsSpan(0, 8));
+        return $"{hex[..4]}:{hex[4..8]}:{hex[8..12]}:{hex[12..16]}";
+    }
+
+    public static (string NonceHex, string TagHex, string CiphertextBase64, int TotalBytes) InspectWirePayload(
+        string? payloadBase64)
+    {
+        if (string.IsNullOrWhiteSpace(payloadBase64))
+        {
+            return ("—", "—", string.Empty, 0);
+        }
+
+        try
+        {
+            var raw = Convert.FromBase64String(payloadBase64);
+            var nonceSize = AesGcm.NonceByteSizes.MaxSize;
+            var tagSize = AesGcm.TagByteSizes.MaxSize;
+            if (raw.Length < nonceSize + tagSize)
+            {
+                return ("—", "—", payloadBase64, raw.Length);
+            }
+
+            var nonceHex = Convert.ToHexString(raw.AsSpan(0, nonceSize));
+            var tagHex = Convert.ToHexString(raw.AsSpan(nonceSize, tagSize));
+            var cipherBase64 = Convert.ToBase64String(raw.AsSpan(nonceSize + tagSize));
+            return (nonceHex, tagHex, cipherBase64, raw.Length);
+        }
+        catch (FormatException)
+        {
+            return ("—", "—", payloadBase64, payloadBase64.Length);
+        }
+    }
 
     private static byte[] ExtractPostQuantumSecret(
         HybridKeyPair ownKey,

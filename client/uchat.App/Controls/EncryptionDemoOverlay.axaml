@@ -1,0 +1,135 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:uchat.App.ViewModels"
+             xmlns:controls="using:uchat.App.Controls"
+             x:Class="uchat.App.Controls.EncryptionDemoOverlay"
+             x:DataType="vm:MainViewModel">
+  <controls:ModalDialogOverlay Title="End-to-End Encryption Pipeline"
+                               DialogMaxWidth="520"
+                               IsOpen="{Binding IsEncryptionDemoOpen}"
+                               CloseCommand="{Binding CloseEncryptionDemoCommand}">
+    <controls:ModalDialogOverlay.DialogContent>
+      <StackPanel Spacing="12">
+        <!-- Step 1 -->
+        <Border Padding="12"
+                CornerRadius="8"
+                Background="{DynamicResource SurfaceElevatedBrush}"
+                BorderBrush="{DynamicResource BorderCardBrush}"
+                BorderThickness="1">
+          <StackPanel Spacing="4">
+            <TextBlock Text="1. Hybrid Identity Keys (ECDH P-256 + ML-KEM-768)"
+                       FontSize="12"
+                       FontWeight="SemiBold" />
+            <TextBlock Text="Private keys never leave the device (encrypted with Master Password via PBKDF2 + AES-GCM)."
+                       Classes="muted"
+                       TextWrapping="Wrap" />
+            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="2" Margin="0,4,0,0">
+              <TextBlock Grid.Row="0" Grid.Column="0" Text="Your key:" Classes="muted" FontSize="11" />
+              <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding DemoOwnPublicKeyFingerprint}" FontFamily="Consolas,Menlo,monospace" FontSize="11" />
+              <TextBlock Grid.Row="1" Grid.Column="0" Text="Peer key:" Classes="muted" FontSize="11" />
+              <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding DemoPeerPublicKeyFingerprint}" FontFamily="Consolas,Menlo,monospace" FontSize="11" />
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <!-- Step 2 -->
+        <Border Padding="12"
+                CornerRadius="8"
+                Background="{DynamicResource SurfaceElevatedBrush}"
+                BorderBrush="{DynamicResource BorderCardBrush}"
+                BorderThickness="1">
+          <StackPanel Spacing="4">
+            <TextBlock Text="2. Hybrid Key Agreement &amp; Safety Number"
+                       FontSize="12"
+                       FontWeight="SemiBold" />
+            <TextBlock Text="ECDH(myPriv, peerPub) ∥ ML-KEM-768(capsule) → HKDF-SHA256 → 256-bit AES session key. Both devices derive the exact same Safety Number:"
+                       Classes="muted"
+                       TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,4,0,0" VerticalAlignment="Center">
+              <TextBlock Text="{Binding DemoSafetyNumberEmojis}" FontSize="16" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding DemoSafetyNumberHex}"
+                         FontFamily="Consolas,Menlo,monospace"
+                         FontSize="13"
+                         FontWeight="SemiBold"
+                         VerticalAlignment="Center" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- Step 3: Live Encrypt / Decrypt -->
+        <Border Padding="12"
+                CornerRadius="8"
+                Background="{DynamicResource SurfaceElevatedBrush}"
+                BorderBrush="{DynamicResource BorderCardBrush}"
+                BorderThickness="1">
+          <StackPanel Spacing="8">
+            <TextBlock Text="3. Live AES-256-GCM Encrypt &amp; Decrypt"
+                       FontSize="12"
+                       FontWeight="SemiBold" />
+
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <TextBox x:Name="DemoPlaintextBox"
+                       Grid.Column="0"
+                       Text="{Binding DemoPlaintext}"
+                       Classes="input"
+                       Watermark="Type any text to encrypt..." />
+              <Button Grid.Column="1"
+                      Content="Encrypt Live"
+                      Command="{Binding RunLiveEncryptionDemoCommand}"
+                      Classes="accent primary" />
+            </Grid>
+
+            <TextBlock Text="{Binding DemoByteSummary}"
+                       Classes="muted"
+                       FontSize="11" />
+
+            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="2">
+              <TextBlock Grid.Row="0" Grid.Column="0" Text="Random Nonce:" Classes="muted" FontSize="11" />
+              <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding DemoNonceHex}" FontFamily="Consolas,Menlo,monospace" FontSize="11" />
+              <TextBlock Grid.Row="1" Grid.Column="0" Text="GCM Auth Tag:" Classes="muted" FontSize="11" />
+              <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding DemoTagHex}" FontFamily="Consolas,Menlo,monospace" FontSize="11" />
+            </Grid>
+
+            <StackPanel Spacing="2">
+              <TextBlock Text="What the server receives &amp; stores (Base64 wire payload):"
+                         Classes="muted"
+                         FontSize="11" />
+              <Border Padding="8,6"
+                      CornerRadius="6"
+                      Background="{DynamicResource SurfaceMainBrush}"
+                      BorderBrush="{DynamicResource BorderSubtleBrush}"
+                      BorderThickness="1">
+                <SelectableTextBlock Text="{Binding DemoWireBase64}"
+                                     FontFamily="Consolas,Menlo,monospace"
+                                     FontSize="11"
+                                     TextWrapping="Wrap" />
+              </Border>
+            </StackPanel>
+
+            <StackPanel Spacing="2">
+              <TextBlock Text="Decrypted locally on recipient device:"
+                         Classes="muted"
+                         FontSize="11" />
+              <Border Padding="8,6"
+                      CornerRadius="6"
+                      Background="{DynamicResource SurfaceMainBrush}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                  <Border Grid.Column="0"
+                          Width="3"
+                          CornerRadius="2"
+                          Margin="0,1"
+                          Background="{DynamicResource AccentReplyBrush}"
+                          VerticalAlignment="Stretch" />
+                  <TextBlock Grid.Column="1"
+                             Text="{Binding DemoDecryptedOutput}"
+                             FontSize="12"
+                             TextWrapping="Wrap" />
+                </Grid>
+              </Border>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </controls:ModalDialogOverlay.DialogContent>
+  </controls:ModalDialogOverlay>
+</UserControl>
